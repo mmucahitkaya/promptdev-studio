@@ -113,6 +113,26 @@ section>h2,.sec{font-size:18px;margin:24px 0 10px}
 .est{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:10px}
 .est small{display:block;font-size:12px;color:var(--mute)}.est b{font:700 17px var(--mono)}
 
+/* model + prompt */
+.mods{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mods .pick{padding:12px 6px;display:flex;flex-direction:column;align-items:center}
+.mods small.gold{color:var(--amber)}
+.mods small.fx{color:var(--ink);line-height:1.5;margin-top:4px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.seg button{min-height:70px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-weight:600;font-size:14px;line-height:1.3}
+.seg small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.seg button:disabled{opacity:.55}
+.ped{padding:12px;border-color:rgba(61,245,196,.3)}
+.ped textarea{display:block;width:100%;min-height:132px;resize:vertical;font:16px/1.5 var(--mono);color:var(--ink);background:rgba(5,8,15,.6);border:1px solid var(--line);border-radius:12px;padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--glass2);font-size:14px}
+.fxl{list-style:none;padding:0;margin-top:12px;font-size:14px;display:grid;gap:5px}
+.fxl li{display:flex;justify-content:space-between;gap:12px}.fxl span:last-child{text-align:right;color:var(--mute)}
+.bill{padding:6px 16px;margin-top:0}
+.bill p{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.bill p:last-child{border:0;font-weight:700}
+.val{font:800 38px/1.15 var(--mono);color:var(--amber);margin:8px 0}
+
 /* terminal */
 .term{overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;background:rgba(5,8,14,.84);border-color:rgba(61,245,196,.35);box-shadow:0 0 50px rgba(61,245,196,.1)}
 .term header{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);font:13px var(--mono);color:var(--mute)}
@@ -259,10 +279,30 @@ const CARDS={
   think:{i:"🧠",n:"Derin Düşünme Modu",q:18,h:4,b:-6,e:24,g:[],x:[],l:25,rv:"Oyun bana varoluşumu sorgulattı. Öğretici bölümdeydim."}};
 const MODELS=["v5.6","v6.0","v6.5","v7.0","v8.0","AGI (beta)"];
 const UPS={
-  ai:{i:"🤖",n:"Daha İyi AI Modeli",c:[1500,5000,16000,50000,160000],d:"Her seviye bug riskini 5 puan düşürür, oyun kalitesini artırır.",now:l=>"Şu an "+MODELS[l],nx:l=>MODELS[l]+" → "+MODELS[l+1]},
+  ai:{i:"🤖",n:"Daha İyi AI Sürümü",c:[1500,5000,16000,50000,160000],d:"Kullandığın tüm modeller için geçerli. Her seviye bug riskini 5 puan düşürür, kaliteyi artırır.",now:l=>"Şu an "+MODELS[l],nx:l=>MODELS[l]+" → "+MODELS[l+1]},
   coffee:{i:"☕",n:"Hızlı Kahve Makinesi",c:[600,2000,7000,22000,70000],d:"API kredisi daha hızlı dolar.",now:l=>"Şu an +"+dec(1+l*.6)+"/sn",nx:l=>"+"+dec(1+l*.6)+" → +"+dec(1.6+l*.6)+"/sn"},
   bot:{i:"📢",n:"Pazarlama Botu",c:[800,2600,9000,28000,90000],d:"Her oyunun getirdiği hype ve takipçiyi artırır.",now:l=>"Şu an +%"+l*20+" hype",nx:l=>"+%"+l*20+" → +%"+(l+1)*20+" hype"},
   gpu:{i:"🔋",n:"GPU Çiftliği",c:[900,3000,10000,32000,95000],d:"API kredisi deponu büyütür, peş peşe daha çok oyun çıkar.",now:l=>"Şu an "+(100+l*25)+" depo",nx:l=>(100+l*25)+" → "+(125+l*25)+" depo"}};
+// Model değerleri oyun dengesi için uydurulmuştur; gerçek modelleri ölçmez.
+const BRANDS={
+  claude:{i:"🟠",n:"Claude",k:1.2,q:5,h:0,b:-5},
+  gemini:{i:"🔵",n:"Gemini",k:.8,q:0,h:3,b:0},
+  openai:{i:"🟢",n:"OpenAI",k:1,q:2,h:10,b:2}};
+const TIERS={
+  fast:{n:"Hızlı",k:.65,q:-7,b:7,l:1}, mid:{n:"Dengeli",k:1,q:0,b:0,l:1}, deep:{n:"Derin",k:1.45,q:8,b:-7,l:6}};
+// Promptta yakalanan talimatlar
+const HINTS=[
+  {n:"Hatasız iste",p:"Hata yapma.",x:/hata yapma|hatasız|bug olmasın|test et/,b:-8,e:3},
+  {n:"Adım adım",p:"Adım adım düşün.",x:/adım adım|planla|önce düşün/,q:4,b:-4,e:6},
+  {n:"Detaylı",p:"Detaylara özen göster.",x:/detay|ayrıntı|özen/,q:5,e:5},
+  {n:"Basit tut",p:"Basit ve sade olsun.",x:/basit|sade |sade\.|kısa/,q:-3,e:-6},
+  {n:"Viral",p:"Viral olacak bir an ekle.",x:/viral|trend|paylaşıl/,h:12,b:4},
+  {n:"Komik",p:"Komik olsun.",x:/komik|mizah|espri|şaka/,h:7,b:3,rv:"Bir NPC bana fıkra anlattı, sonra kendi güldü."},
+  {n:"Yaratıcı",p:"Çılgın ve yaratıcı ol.",x:/yaratıcı|özgün|çılgın/,q:4,h:5,b:9,rv:"Bunu düşünen yapay zekâya biri su versin."},
+  {n:"Para odaklı",p:"Çok para kazandır.",x:/para kazan|gelir|kârlı/,r:15,q:-4,rv:"Ana menüde bile bir kasa var."},
+  {n:"Nazik",p:"Lütfen.",x:/lütfen|rica|teşekkür/,q:2,e:1,rv:"Kaynak kodunda \"rica ederim\" yazıyordu."},
+  {n:"Belirsiz övgü",x:/mükemmel|en iyi|efsane|harika|süper/,h:4,b:5}];
+const BUYERS=["MegaTuş Games","Dev Pati Holding","Kova Sermaye","Sonsuz Piksel A.Ş.","Büyük Mavi Buton Ltd."];
 const BUGS=[
   {i:"🍞",t:"Yapay zekâ tüm düşmanları dev ekmeğe dönüştürdü!",w:"Dev ekmekler viral oldu, fırıncılar odası teşekkür plaketi yolladı.",l:"Oyuncular \"gluten zorbalığı\" diye linç kampanyası başlattı."},
   {i:"🎈",t:"Karakter yer çekimini unuttu, gökyüzüne doğru süzülüyor.",w:"\"Yılın en özgür hareket mekaniği\" seçildin.",l:"Kimse yere inemediği için ilk bölümü bitiren olmadı."},
@@ -289,12 +329,13 @@ const ACH={
   flop:["💩","Kült Klasik","3'ün altında puan al"], brave:["🎲","Bu Bir Özellik!","Bug'ı özellik diye sat, tuttur"],
   lynch:["🔥","Linç Kurbanı","Bug yüzünden linç ye"], ten:["🏭","Üretim Bandı","10 oyun yayınla"],
   rich:["🤑","Altı Hane","Tek oyundan $100.000 kazan"], fans:["📣","Fenomen","100.000 takipçiye ulaş"],
-  scout:["🧭","Kâşif","25 tür-tema uyumunu keşfet"], agi:["🧠","Tekillik","AGI (beta) modelini satın al"]};
+  scout:["🧭","Kâşif","25 tür-tema uyumunu keşfet"], exit:["🏝️","Exit!","Şirketini sat"], uni:["🦄","Tek Boynuz","5 milyon dolar üstüne exit yap"],
+  bust:["💸","Pahalı Ders","Bir kez iflas et"], agi:["🧠","Tekillik","AGI (beta) modelini satın al"]};
 
 /* ================= DURUM ================= */
 const KEY="promptdev-studio-v1";
 const fresh=()=>({money:1000,energy:100,fans:50,lvl:1,xp:0,up:{ai:0,coffee:0,bot:0,gpu:0},games:[],count:0,total:0,found:{},ach:{},
-  hand:[],trend:null,sound:true,pending:0,refund:0,seen:false,t:Date.now()});
+  hand:[],trend:null,sound:true,pending:0,refund:0,due:0,debt:0,loaned:false,over:null,model:{v:"claude",t:"mid"},legacy:{stars:0,log:[]},seen:false,t:Date.now()});
 let S=fresh(), P=null, phase="home", noSave=false;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
@@ -303,7 +344,7 @@ const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function dec(n,d=1){return n.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d})}
 function num(n){n=Math.floor(n);return n>=1e9?dec(n/1e9,2)+" Mr":n>=1e6?dec(n/1e6,2)+" Mn":n.toLocaleString("tr-TR")}
-const usd=n=>"$"+num(n);
+const usd=n=>(n<0?"−":"")+"$"+num(Math.abs(n));
 const sign=n=>(n>0?"+":n<0?"−":"")+Math.abs(n);
 const maxE=()=>100+S.up.gpu*25, regen=()=>1+S.up.coffee*.6, coffeeCost=()=>60+S.lvl*6, xpNeed=()=>Math.round(15+S.lvl*1.2);
 const rank=()=>RANKS.filter(r=>S.lvl>=r[0]).pop()[1];
@@ -314,15 +355,17 @@ function load(){
   let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(d&&typeof d==="object"){
     const f=fresh();
-    for(const k in f)if(d[k]!=null&&typeof d[k]===typeof f[k]||k==="trend")f[k]=d[k]??f[k];
+    for(const k in f)if(d[k]!=null&&typeof d[k]===typeof f[k]||k==="trend"||k==="over")f[k]=d[k]??f[k];
     f.up={...fresh().up,...f.up};
     for(const k in f.up)f.up[k]=clamp(f.up[k]|0,0,5);
     f.lvl=clamp(f.lvl|0,1,100);
+    if(!BRANDS[f.model.v]||!TIERS[f.model.t])f.model=fresh().model;
+    f.legacy={stars:f.legacy.stars|0,log:Array.isArray(f.legacy.log)?f.legacy.log:[]};
     if(!Array.isArray(f.games))f.games=[];
     f.hand=Array.isArray(f.hand)?f.hand.filter(c=>CARDS[c]):[];
     S=f;
     if(S.refund>0){S.energy+=S.refund;S.refund=0;setTimeout(()=>toast("Yarım kalan projenin kredisi iade edildi."),600)}
-    if(S.pending>0){S.money+=S.pending;S.total+=S.pending;const v=S.pending;S.pending=0;setTimeout(()=>toast("Sen yokken satışlar sürdü: +"+usd(v)),600)}
+    if(S.pending>0){S.money+=S.pending;S.total+=S.pending;const v=S.pending;S.pending=0;setTimeout(()=>toast("Sen yokken satışlar sürdü: +"+usd(v)),600);settle(v)}
     S.energy=clamp(S.energy+Math.max(0,(Date.now()-S.t)/1000)*regen(),0,maxE());
   }
   if(!S.trend||!(GENRES[S.trend.id]||THEMES[S.trend.id]))newTrend();
@@ -357,6 +400,7 @@ const SFX={
   no:()=>tone(180,0,.12,"square",.05), rev:s=>tone(260+s*70,0,.2,"triangle",.14)};
 
 /* ================= ORTAK UI ================= */
+const closeDlg=()=>{dlgLock=false;$("dlg").close()};
 function toast(t,bad){const e=document.createElement("div");e.className="toast"+(bad?" bad":"");e.textContent=t;$("toasts").append(e);
   while($("toasts").children.length>3)$("toasts").firstChild.remove();setTimeout(()=>e.remove(),3600)}
 function confetti(list){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
@@ -388,7 +432,7 @@ function setTab(t){tab=t;for(const b of document.querySelectorAll("nav button"))
   for(const id of ["studio","market","archive"])$(id).hidden=id!==t;
   if(t==="market")renderMarket();if(t==="archive")renderArchive();if(t==="studio"&&phase==="sale")drawChart();
   scrollTo(0,0);hudKey=""}
-const gameRow=g=>`<div class="row"><span class="ic">${GENRES[g.g].i}${THEMES[g.t].i}</span><div><h3>${esc(g.n)}</h3><p class="small mute">${usd(g.m)} gelir</p></div><span class="sc ${col(g.s)}">${dec(g.s)}</span></div>`;
+const gameRow=g=>`<div class="row"><span class="ic">${GENRES[g.g].i}${THEMES[g.t].i}</span><div><h3>${esc(g.n)}</h3><p class="small mute">${usd(g.m)} gelir${g.v?" · "+esc(g.v):""}</p></div><span class="sc ${col(g.s)}">${dec(g.s)}</span></div>`;
 
 /* ================= STÜDYO: GİRİŞ ================= */
 function home(){
@@ -399,12 +443,15 @@ function home(){
     <p class="mute">${S.count?`${S.count} oyun yayınladın, toplam ${usd(S.total)} kazandın.`:"Tür ve tema seç, üç prompt kartı ver, gerisini AI halletsin. Çoğunlukla."}</p>
     <button class="btn" data-act="new">🚀 Yeni Proje Başlat</button></div>
   <div class="glass trend"><span>${t.i}</span><div><b>Trend: ${t.n}</b><p class="small mute">Bu trendi yakalayan oyunlar %40 fazla satar. ${S.trend.left} oyun sonra değişir.</p></div></div>
+  <h2 class="sec">Şirketin durumu</h2><div class="glass bill"><p><span>🧾 Sıradaki fatura <span class="mute small">(oyundan sonra)</span></span><b class="mono ${S.money<bill()?"neg":""}">${usd(bill())}</b></p>
+  ${S.debt?`<p><span>🏦 Kalan kredi borcu</span><b class="mono neg">${usd(S.debt)}</b></p>`:""}
+  ${S.legacy.stars?`<p style="font-weight:400"><span>⭐ Yatırımcı yıldızı: ${S.legacy.stars}</span><b class="mono pos">+%${S.legacy.stars*5} gelir</b></p>`:""}</div>
   ${S.games.length?`<h2 class="sec">Son oyunların</h2><div class="glass">${S.games.slice(0,3).map(gameRow).join("")}</div>`:""}</div>`;
 }
 
 /* ================= STÜDYO: KURULUM ================= */
 function makeName(){const g=GENRES[P.g||pick(Object.keys(GENRES))],t=THEMES[P.t||pick(Object.keys(THEMES))];return pick(t.w)+" "+pick(g.w)+(Math.random()<.2?" "+pick(["2","Ultra","Turbo","DX","2099"]):"")}
-function setup(){phase="setup";P={g:null,t:null,c:[],name:"",custom:false};P.name=makeName();renderSetup();scrollTo(0,0)}
+function setup(){phase="setup";P={g:null,t:null,c:[],name:"",custom:false,prompt:"",intro:""};P.name=makeName();syncIntro();if(S.lvl<TIERS[S.model.t].l)S.model.t="mid";renderSetup();scrollTo(0,0)}
 function tile(kind,id,o){
   const on=P[kind]===id,hot=S.trend.id===id;let note=hot?"📈 Trend":"";
   if(kind==="t"&&P.g&&S.found[P.g+id]){const f=FITS[FIT[P.g][id]];note=f[0]+" "+f[1]}
@@ -417,6 +464,31 @@ function cardHtml(id){
   return `<button class="pc ${on?"on":""}" aria-pressed="${on}" data-act="card" data-id="${id}" ${!on&&P.c.length>=3?"disabled":""}>
   <span class="top">${c.i}<em>⚡${sign(c.e).replace("+","")}</em></span><h3>${c.n}</h3>
   <ul>${up.map(x=>`<li class="pos">▲ ${x}</li>`).join("")}${dn.map(x=>`<li class="neg">▼ ${x}</li>`).join("")}</ul>${syn}</button>`}
+/* Prompt: taslak cümleler seçimlerle güncellenir, oyuncunun yazdıkları korunur */
+const cardLine=id=>"["+CARDS[id].n+"] ekle.";
+function syncIntro(){
+  const n=(P.t?THEMES[P.t].n+" temalı bir ":"Bir ")+(P.g?GENRES[P.g].n:"oyun")+" yap.";
+  if(P.intro&&P.prompt.includes(P.intro))P.prompt=P.prompt.replace(P.intro,n);else if(!P.intro)P.prompt=(n+" "+P.prompt).trim();
+  P.intro=n}
+function addLine(t){P.prompt=(P.prompt.trim()+" "+t).trim().slice(0,400)}
+function delLine(t){P.prompt=P.prompt.replace(t,"").replace(/ {2,}/g," ").trim()}
+function analyze(p){
+  const raw=p.prompt||"";let own=raw.replace(p.intro||"\0","");for(const c of p.c)own=own.replace(cardLine(c),"");
+  const low=own.toLocaleLowerCase("tr"),fx=HINTS.filter(h=>h.x.test(low)).map(h=>({...h}));
+  if(/!!|[A-ZÇĞİÖŞÜ]{6,}/.test(own))fx.push({n:"Bağırdın",h:4,b:5});
+  if(fx.length>3)fx.push({n:"Çok talimat, AI'ın kafası karıştı",b:(fx.length-3)*8});
+  if(raw.trim().length<12)fx.push({n:"Boş prompt",q:-8,b:12});
+  if(raw.length>220)fx.push({n:"Uzun prompt",e:Math.ceil((raw.length-220)/30)});
+  const t={q:0,h:0,b:0,e:0,r:0,fx};for(const f of fx)for(const k of "qhber")t[k]+=f[k]||0;return t}
+const fxText=f=>[[f.q,"Kalite "],[f.h,"Hype "],[f.b,"Bug "],[f.r,"Gelir %"],[f.e,"⚡"]].filter(x=>x[0]).map(x=>x[1]+sign(x[0])).join(" · ");
+function renderFx(){
+  const a=analyze(P);$("fx").innerHTML=a.fx.length?a.fx.map(f=>`<li><b>${f.n}</b><span>${fxText(f)}</span></li>`).join(""):`<li class="mute">Kendi talimatını yaz ya da bir öneriye dokun. En fazla 3 talimat iyi çalışır.</li>`;
+  $("pLen").textContent=P.prompt.length+"/400"}
+const mdl=()=>({v:BRANDS[S.model.v],t:TIERS[S.model.t]});
+const mName=()=>mdl().v.n+" "+mdl().t.n;
+function modelHtml(){
+  return `<div class="mods">${Object.entries(BRANDS).map(([k,m])=>{const on=S.model.v===k;return `<button class="pick ${on?"on":""}" aria-pressed="${on}" data-act="brand" data-id="${k}"><span>${m.i}</span>${m.n}<small class="gold mono">⚡×${dec(m.k)}</small><small class="fx">${[[m.q,"Kalite "],[m.h,"Hype "],[m.b,"Bug "]].filter(x=>x[0]).map(x=>x[1]+sign(x[0])).join("<br>")}</small></button>`}).join("")}</div>
+  <div class="seg">${Object.entries(TIERS).map(([k,m])=>{const on=S.model.t===k,lk=S.lvl<m.l;return `<button class="${on?"on":""}" aria-pressed="${on}" data-act="tier" data-id="${k}" ${lk?"disabled":""}>${lk?"🔒 ":""}${m.n}<small>${lk?"Seviye "+m.l:`⚡×${dec(m.k,2)}<br>Kalite ${sign(m.q)}`}</small></button>`}).join("")}</div>`}
 function renderSetup(){
   const keep=document.activeElement&&document.activeElement.dataset||{};
   $("studio").innerHTML=`
@@ -424,16 +496,21 @@ function renderSetup(){
   <div class="picks">${Object.keys(GENRES).map(k=>tile("g",k,GENRES[k])).join("")}</div>
   <h2 class="sec">2. Tema seç</h2><div class="picks">${Object.keys(THEMES).map(k=>tile("t",k,THEMES[k])).join("")}</div>
   <h2 class="sec">3. Oyunun adı</h2><div class="name"><input id="gname" maxlength="28" autocomplete="off" aria-label="Oyunun adı" value="${esc(P.name)}"><button class="icon" data-act="dice" aria-label="Rastgele ad">🎲</button></div>
-  <div class="sech"><h2>4. Prompt kartları <span class="mute mono">${P.c.length}/3</span></h2><button data-act="reroll" ${S.energy<4?"disabled":""}>🔄 Yenile (⚡4)</button></div>
+  <h2 class="sec">4. AI modeli</h2>${modelHtml()}
+  <div class="sech"><h2>5. Prompt kartları <span class="mute mono">${P.c.length}/3</span></h2><button data-act="reroll" ${S.energy<4?"disabled":""}>🔄 Yenile (⚡4)</button></div>
   <div class="hand">${S.hand.map(cardHtml).join("")}</div>
+  <div class="sech"><h2>6. Promptu düzenle <span class="mute mono small" id="pLen"></span></h2><button data-act="draft">↺ Taslak</button></div>
+  <div class="glass ped"><textarea id="ptext" maxlength="400" spellcheck="false" aria-label="Yapay zekâya gidecek prompt">${esc(P.prompt)}</textarea>
+  <div class="chips">${HINTS.filter(h=>h.p).map((h,i)=>`<button data-act="hint" data-id="${i}">+ ${h.n}</button>`).join("")}</div><ul class="fxl" id="fx" aria-live="polite"></ul></div>
   <div class="glass dock"><div class="est"><div><small>Maliyet</small><b id="eC"></b></div><div><small>Bug riski</small><b id="eB"></b></div><div><small>Hype</small><b id="eH"></b></div></div>
   <button class="btn" data-act="gen" id="gen"></button></div>`;
   if(keep.act){const q=keep.id?`[data-act="${keep.act}"][data-id="${keep.id}"]`:`[data-act="${keep.act}"]`;const e=$("studio").querySelector(q);if(e)e.focus({preventScroll:true})}
-  dock();
+  renderFx();dock();
 }
-const cost=p=>Math.max(8,15+p.c.reduce((a,c)=>a+CARDS[c].e,0));
-const risk=p=>clamp(30+p.c.reduce((a,c)=>a+CARDS[c].b,0)-S.up.ai*5,3,85);
-const hype=p=>Math.round(p.c.reduce((a,c)=>a+CARDS[c].h,0)*(1+S.up.bot*.2)+S.up.bot*4);
+const cost=p=>Math.max(6,Math.round((15+p.c.reduce((a,c)=>a+CARDS[c].e,0))*mdl().v.k*mdl().t.k+analyze(p).e));
+const risk=p=>clamp(30+p.c.reduce((a,c)=>a+CARDS[c].b,0)+mdl().v.b+mdl().t.b+analyze(p).b-S.up.ai*5,3,90);
+const hype=p=>Math.round((p.c.reduce((a,c)=>a+CARDS[c].h,0)+mdl().v.h+analyze(p).h)*(1+S.up.bot*.2)+S.up.bot*4);
+const bill=()=>Math.round(130+S.lvl*12+30*Math.sqrt(S.fans)+35*Object.values(S.up).reduce((a,b)=>a+b,0));
 function dock(){
   if(!$("gen"))return;const c=cost(P),r=risk(P);
   $("eC").textContent="⚡"+c;$("eC").className=S.energy>=c?"":"neg";
@@ -441,6 +518,7 @@ function dock(){
   const h=hype(P);$("eH").textContent=sign(h);$("eH").className=h>0?"pos":"";
   let m="⚡ AI ile Üret",ok=true;
   if(!P.g){m="Önce tür seç";ok=false}else if(!P.t){m="Tema seç";ok=false}else if(P.c.length<3){m=(3-P.c.length)+" kart daha seç";ok=false}
+  else if(c>maxE()){m="Kredi depon yetmez, hafif model seç";ok=false}
   else if(S.energy<c){m="Kredi doluyor… "+Math.ceil((c-S.energy)/regen())+" sn";ok=false}
   const b=$("gen");if(b.textContent!==m)b.textContent=m;b.disabled=!ok;
 }
@@ -465,17 +543,19 @@ function codeLines(){
 }
 function produce(){
   const c=cost(P);if(!P.g||!P.t||P.c.length<3||S.energy<c)return SFX.no();
+  P.fx=analyze(P);P.model=mName();
   P.name=(P.name||"").trim()||makeName();P.risk=risk(P);P.hype=hype(P);
   S.energy-=c;S.refund=c;save();phase="prod";SFX.good();
   P.bugAt=Math.random()*100<P.risk?rnd(35,75):null;P.bug=null;P.out=null;P.prog=0;P.paused=false;
   $("studio").innerHTML=`<div class="narrow"><div class="glass term" data-act="boost">
-   <header><i></i><i></i><i></i><span>promptdev@${MODELS[S.up.ai]} ~ ${esc(P.name)}</span></header>
+   <header><i></i><i></i><i></i><span>${P.model} ${MODELS[S.up.ai]} ~ ${esc(P.name)}</span></header>
    <div class="code" id="code" aria-hidden="true"></div>
    <div class="prog"><p><span id="pStage"></span><b class="mono" id="pPct">%0</b></p><div class="bar"><i id="pBar"></i></div></div></div>
    <p class="mute small" style="text-align:center;margin-top:12px">Terminale dokundukça AI daha hızlı yazar 👆</p></div>`;
   scrollTo(0,0);
   line(`<span class="ok">$</span> ai üret --tür "${GENRES[P.g].n}" --tema "${THEMES[P.t].n}"`);
   P.c.forEach(id=>line(`  <span class="c">+ prompt:</span> ${CARDS[id].i} ${CARDS[id].n}`));
+  line(`<span class="s">"${esc(P.prompt)}"</span>`);
   const L=codeLines();let last=performance.now(),acc=0;
   clearInterval(prodTimer);
   prodTimer=setInterval(()=>{
@@ -509,6 +589,7 @@ function rawQuality(p){
   let q=3.2+[-.9,.3,1.3][FIT[p.g][p.t]]+S.up.ai*.4-(S.lvl-1)*.018;
   for(const id of p.c){const c=CARDS[id];q+=c.q*.08+(c.g.includes(p.g)?.35:c.x.includes(p.g)?-.5:0)}
   if(S.games.slice(0,2).some(g=>g.g===p.g&&g.t===p.t))q-=1;
+  q+=(mdl().v.q+mdl().t.q+analyze(p).q)*.08;
   if(p.out==="w")q+=1.5;if(p.out==="l")q-=2;
   return q;
 }
@@ -519,19 +600,20 @@ function release(){
   P.revs=shuffle(PRESS).slice(0,3).map(([n,b],i)=>{
     const s=clamp(Math.round((q+b+rnd(-.5,.5))*2)/2,1,10);let t;
     if(i===0)t=CARDS[pick(P.c)].rv;else if(i===1&&COMBOQ[fit]&&Math.random()<.5)t=COMBOQ[fit];
+    else if(i===2&&P.fx&&P.fx.fx.some(f=>f.rv)&&Math.random()<.5)t=pick(P.fx.fx.filter(f=>f.rv)).rv;
     else{const pool=QUOTES[s<4?0:s<6.5?1:s<8.5?2:3].filter(x=>!used.has(x));t=pick(pool)}
     used.add(t);return{n,s,t}});
   P.score=P.revs.reduce((a,r)=>a+r.s,0)/3;
   P.trend=S.trend.id===P.g||S.trend.id===P.t;
   let hy=P.hype+(P.out==="w"?50:P.out==="l"?-25:0);hy=Math.max(-50,hy);
-  const rev=P.c.reduce((a,c)=>a+(CARDS[c].r||0),0);
-  P.income=Math.round(170*Math.sqrt(S.fans)*Math.pow(P.score/10,2.2)*(1+hy/100)*(1+rev/100)*(P.trend?1.4:1)*rnd(.92,1.08));
+  const rev=P.c.reduce((a,c)=>a+(CARDS[c].r||0),0)+analyze(P).r;
+  P.income=Math.round(170*Math.sqrt(S.fans)*Math.pow(P.score/10,2.2)*(1+hy/100)*(1+rev/100)*(P.trend?1.4:1)*(1+S.legacy.stars*.05)*rnd(.92,1.08));
   let df=P.score>=4.5?(P.score-4.5)*(8+Math.pow(S.fans,.72)*.45)*(1+hy/100):-(4.5-P.score)*S.fans*.03;
   if(P.out==="l")df-=S.fans*.08;
   P.df=Math.round(Math.max(df,10-S.fans));S.fans+=P.df;
   P.newFit=!S.found[P.g+P.t];S.found[P.g+P.t]=1;
-  S.refund=0;S.pending=P.income;S.count++;
-  P.rec={n:P.name,g:P.g,t:P.t,s:P.score,m:P.income};S.games.unshift(P.rec);S.games.length=Math.min(S.games.length,30);
+  S.refund=0;S.pending=P.income;S.due=bill();S.count++;
+  P.rec={n:P.name,g:P.g,t:P.t,s:P.score,m:P.income,v:P.model};S.games.unshift(P.rec);S.games.length=Math.min(S.games.length,30);
   if(--S.trend.left<=0)newTrend();
   P.lv0=S.lvl;addXp(P.score);deal();save();
   $("studio").innerHTML=`<div class="narrow"><h2 class="sec" style="margin-top:12px">📰 ${esc(P.name)} yayında!</h2>
@@ -612,9 +694,47 @@ function endSale(){
   phase="done";S.pending=0;S.money=Math.round(S.money);S.total=Math.round(S.total);P.rec.m=Math.round(P.earn);
   const best=S.games.length>1&&S.games.slice(1).every(g=>g.m<P.rec.m);
   SFX.coin();if(best)toast("🥇 Yeni gelir rekorun: "+usd(P.earn));if(P.earn>=1e5)unlock("rich");save();
+  const due=S.due,pay=settle(P.earn);save();
   $("sT").textContent="Bitti";
-  $("sAct").innerHTML=`<button class="btn" data-act="new">🚀 Yeni Proje Başlat</button><button class="btn ghost" data-act="market">🛒 Kazancı markette harca</button>`;
+  const net=Math.round(P.earn)-pay-due;
+  $("sAct").innerHTML=`<div class="glass bill"><p><span>Satış geliri</span><b class="mono pos">+${usd(P.earn)}</b></p><p><span>🧾 Kira, sunucu, maaş</span><b class="mono neg">−${usd(due)}</b></p>${pay?`<p><span>🏦 Kredi taksiti</span><b class="mono neg">−${usd(pay)}</b></p>`:""}<p><span>Net</span><b class="mono ${net<0?"neg":"pos"}">${net<0?"−":"+"}${usd(Math.abs(net))}</b></p></div>
+  <button class="btn" data-act="new">🚀 Yeni Proje Başlat</button><button class="btn ghost" data-act="market">🛒 Kazancı markette harca</button>`;
+  if(S.money<0)crisis();
+  else if(S.lvl>=8&&P.score>=7&&Math.random()<(P.score>=8.5?.8:.3))makeOffer();
 }
+/* ================= FATURA, İFLAS, EXIT ================= */
+function settle(earn){const pay=Math.min(S.debt,Math.round(earn*.3));S.debt-=pay;S.money=Math.round(S.money-pay-S.due);S.due=0;return pay}
+function crisis(){
+  SFX.bad();if(S.loaned)return endCompany("bust",0);
+  const get=loanSize();
+  openDlg(`<div class="em">🚨</div><h2>Kasa boşaldı!</h2><p>Faturadan sonra ${usd(-S.money)} açığın var. Banka bir kereliğine kredi veriyor.</p>
+  <div class="gap"><button class="btn" data-act="loan">🏦 ${usd(get)} kredi çek</button><button class="btn ghost" data-act="bust">🏳️ İflas et</button></div>
+  <p class="small mute" style="margin-top:12px">Geri ödeme ${usd(get*1.4)}. Her satışın %30'u taksite gider. Bir daha eksiye düşersen şirket batar.</p>`,"bug",true)}
+const loanSize=()=>Math.round((-S.money+Math.max(1000,bill()*3))/10)*10;
+const starsFor=v=>clamp(Math.floor(Math.log10(Math.max(1,v)))-3,1,8);
+let offer=null;
+function makeOffer(){
+  offer={who:pick(BUYERS),v:Math.round((P.earn*8+S.fans*2+S.money*.8)*rnd(.85,1.25)/100)*100,hard:false};SFX.good();showOffer()}
+function showOffer(){
+  openDlg(`<div class="em">🤝</div><h2>${offer.hard?"Teklif yükseldi!":"Satın alma teklifi!"}</h2><p><b>${offer.who}</b>, ${esc(P.rec.n)} sonrası şirketini almak istiyor.</p><div class="val">${usd(offer.v)}</div>
+  <p class="small">Satarsan bu şirket biter. Yeni şirketine <b class="gold">+${starsFor(offer.v)} ⭐</b> ile başlarsın: yıldız başına +%5 gelir ve +$500 sermaye, kalıcı.</p>
+  <div class="gap"><button class="btn" data-act="exit">🏝️ Sat ve exit yap</button>${offer.hard?"":`<button class="btn ghost" data-act="haggle">😏 Pazarlık et (%50: +%40 ya da vazgeçerler)</button>`}<button class="btn ghost" data-act="decline">Satmıyorum, devam</button></div>`,"",true)}
+function endCompany(type,v){
+  const best=S.games.reduce((a,g)=>!a||g.s>a.s?g:a,null),st=type==="exit"?starsFor(v):0;
+  S.legacy.stars+=st;S.over={type,v,st,count:S.count,total:Math.round(S.total),lvl:S.lvl,best:best&&{n:best.n,s:best.s}};
+  S.legacy.log.unshift({type,v,count:S.count,lvl:S.lvl});S.legacy.log.length=Math.min(20,S.legacy.log.length);
+  if(type==="exit"){unlock("exit");if(v>=5e6)unlock("uni");SFX.good();confetti(["💵","🏝️","🍹","⭐"])}else unlock("bust");
+  save();showOver()}
+function showOver(){
+  const o=S.over,x=o.type==="exit";
+  openDlg(`<div class="em">${x?"🏝️":"📦"}</div><h2>${x?"Exit yaptın!":"Şirket battı"}</h2>${x?`<div class="val">${usd(o.v)}</div><p>Artık plajda \"seri girişimci\" diye tanıtılıyorsun. +${o.st} ⭐ kazandın.</p>`:`<p>Ofis sandalyeleri ilana kondu, yapay zekâ başka iş arıyor. Uyum haritan ve başarımların sende kalıyor.</p>`}
+  <div class="kv"><div><small>Oyun</small><b>${o.count}</b></div><div><small>Toplam gelir</small><b>${usd(o.total)}</b></div><div><small>Seviye</small><b>${o.lvl}</b></div></div>
+  ${o.best?`<p class="small mute" style="margin-top:14px;text-align:center">En iyi oyunun: ${esc(o.best.n)} (${dec(o.best.s)})</p>`:""}
+  <div class="gap"><button class="btn" data-act="found">🏢 Yeni şirket kur (${usd(1000+S.legacy.stars*500)})</button></div>`,x?"":"bug",true)}
+function newCompany(){
+  const o=S;S=fresh();for(const k of ["sound","seen","found","ach","legacy","model"])S[k]=o[k];
+  if(TIERS[S.model.t].l>1)S.model.t="mid";
+  S.money+=S.legacy.stars*500;newTrend();deal();disp.m=null;hudKey="";closeDlg();save();home();setTab("studio")}
 
 /* ================= MARKET + ARŞİV ================= */
 function renderMarket(){
@@ -636,12 +756,16 @@ function renderArchive(){
   <p class="small mute" style="text-align:center;margin-top:6px">🔥 Efsane · 👌 İdare eder · 🧊 Uyumsuz</p></div>
   <h2 class="sec">Başarımlar <span class="mute mono">${Object.keys(S.ach).length}/${Object.keys(ACH).length}</span></h2>
   <div class="ach">${Object.entries(ACH).map(([k,a])=>`<div class="glass ${S.ach[k]?"":"no"}"><span>${a[0]}</span><b>${a[1]}</b><small>${a[2]}</small></div>`).join("")}</div>
+  ${S.legacy.log.length?`<h2 class="sec">Şirket geçmişi</h2><div class="glass">${S.legacy.log.map(l=>`<div class="row"><span class="ic">${l.type==="exit"?"🏝️":"📦"}</span><div><h3>${l.type==="exit"?"Exit: "+usd(l.v):"İflas"}</h3><p class="small mute">${l.count} oyun · Seviye ${l.lvl}</p></div></div>`).join("")}</div>`:""}
   <h2 class="sec">Yayınlanan oyunlar</h2><div class="glass">${S.games.length?S.games.map(gameRow).join(""):`<p class="row mute">Henüz oyun yok. İlk oyununu Stüdyo sekmesinden çıkar.</p>`}</div>`;
 }
 function help(){
   openDlg(`<h2>Nasıl oynanır?</h2><ul><li><b>Üret:</b> Tür, tema ve 3 kart seç. Türle ✨ sinerjisi olan kartlar puanı artırır.</li>
   <li><b>Keşfet:</b> Bazı tür-tema ikilileri 🔥 efsane, bazıları 🧊 uyumsuz. Sonuçlar Arşiv'e işlenir.</li>
   <li><b>Bug riski:</b> %30'dan başlar. Kartlar ve AI modelin değiştirir.</li>
+  <li><b>Model:</b> Claude, Gemini ve OpenAI farklı kredi harcar, farklı sonuç verir. Değerler oyun için uydurulmuştur.</li>
+  <li><b>Prompt:</b> Metni istediğin gibi düzenle. \"Hata yapma\" ya da \"viral\" gibi talimatlar sonucu değiştirir, 3'ten fazlası AI'ı şaşırtır.</li>
+  <li><b>İflas ve exit:</b> Her oyundan sonra fatura gelir, kasa eksiye düşerse batarsın. 8. seviyeden sonra tutan oyunlar satın alma teklifi getirir.</li>
   <li><b>Trend:</b> Yakalarsan satışlar %40 artar.</li><li><b>Kazan:</b> Satış puana, hype'a ve takipçine bağlı. 10 saniye boyunca Paylaş'a bas!</li>
   <li><b>Seviye:</b> Yeni kart açar ama eleştirmenlerin beklentisi de yükselir. 4'ün altı puan seviye düşürür.</li></ul>
   <div class="gap"><button class="btn" data-act="close">Anladım</button><button class="btn ghost" data-act="askreset">🗑️ Kaydı sıfırla</button></div>`);
@@ -650,20 +774,27 @@ function help(){
 /* ================= OLAYLAR ================= */
 const ACT={
   sound(){S.sound=!S.sound;hudKey="";if(S.sound)SFX.sel();save()}, help(){SFX.click();help()}, close(){$("dlg").close();SFX.click()},
-  askreset(){openDlg(`<h2>Kayıt silinsin mi?</h2><p>Para, seviye, yükseltmeler ve oyun arşivi kalıcı olarak silinir.</p><div class="gap"><button class="btn hot" data-act="reset">Evet, sil</button><button class="btn ghost" data-act="close">Vazgeç</button></div>`)},
+  askreset(){openDlg(`<h2>Kayıt silinsin mi?</h2><p>Para, seviye, yükseltmeler, yıldızlar ve oyun arşivi kalıcı olarak silinir.</p><div class="gap"><button class="btn hot" data-act="reset">Evet, sil</button><button class="btn ghost" data-act="close">Vazgeç</button></div>`)},
   reset(){clearInterval(prodTimer);clearInterval(saleTimer);const snd=S.sound;S=fresh();S.sound=snd;S.seen=true;newTrend();deal();disp.m=null;save();$("dlg").close();home();setTab("studio");toast("Yeni bir garaj, yeni bir başlangıç.")},
   coffee(){const c=coffeeCost();if(S.money<c||S.energy>=maxE()-1)return SFX.no();S.money-=c;S.energy=Math.min(maxE(),S.energy+40);SFX.coffee();save()},
   new(){SFX.sel();setup()}, home(){SFX.click();home()}, market(){SFX.click();setTab("market")},
-  pick(d){P[d.k]=d.id;if(!P.custom)P.name=makeName();SFX.sel();renderSetup()},
-  card(d){const i=P.c.indexOf(d.id);if(i>=0)P.c.splice(i,1);else if(P.c.length<3)P.c.push(d.id);SFX.sel();renderSetup()},
+  pick(d){P[d.k]=d.id;syncIntro();if(!P.custom)P.name=makeName();SFX.sel();renderSetup()},
+  card(d){const i=P.c.indexOf(d.id);if(i>=0){P.c.splice(i,1);delLine(cardLine(d.id))}else if(P.c.length<3){P.c.push(d.id);addLine(cardLine(d.id))}SFX.sel();renderSetup()},
   dice(){P.custom=false;P.name=makeName();$("gname").value=P.name;SFX.click()},
-  reroll(){if(S.energy<4)return SFX.no();S.energy-=4;deal();P.c=[];SFX.sel();save();renderSetup()},
+  reroll(){if(S.energy<4)return SFX.no();S.energy-=4;deal();P.c.forEach(c=>delLine(cardLine(c)));P.c=[];SFX.sel();save();renderSetup()},
+  brand(d){S.model.v=d.id;SFX.sel();save();renderSetup()}, tier(d){if(S.lvl>=TIERS[d.id].l)S.model.t=d.id;SFX.sel();save();renderSetup()},
+  hint(d){const h=HINTS[d.id];if(P.prompt.includes(h.p))delLine(h.p);else addLine(h.p);$("ptext").value=P.prompt;SFX.sel();renderFx();dock()},
+  draft(){P.prompt="";P.intro="";syncIntro();P.c.forEach(c=>addLine(cardLine(c)));$("ptext").value=P.prompt;SFX.click();renderFx();dock()},
+  loan(){if(S.loaned||S.money>=0)return;const g=loanSize();S.loaned=true;S.debt=Math.round(g*1.4);S.money+=g;SFX.coin();closeDlg();save();if(phase==="home")home()},
+  bust(){endCompany("bust",0)}, exit(){if(offer){const v=offer.v;offer=null;endCompany("exit",v)}}, decline(){offer=null;closeDlg();SFX.click()}, found(){SFX.good();newCompany()},
+  haggle(){if(!offer||offer.hard)return;if(Math.random()<.5){offer.v=Math.round(offer.v*1.4/100)*100;offer.hard=true;SFX.coin();showOffer()}else{toast(offer.who+" masadan kalktı.",true);offer=null;SFX.bad();closeDlg()}},
   gen:produce, boost, fix(){resolveBug(true)}, feature(){resolveBug(false)}, sell, share, buy(d){buy(d.id)}};
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-tab]");if(t){SFX.click();return setTab(t.dataset.tab)}
   const a=e.target.closest("[data-act]");if(a&&!a.disabled)ACT[a.dataset.act](a.dataset);
 });
-document.addEventListener("input",e=>{if(e.target.id==="gname"){P.name=e.target.value;P.custom=!!P.name.trim()}});
+document.addEventListener("input",e=>{if(e.target.id==="gname"){P.name=e.target.value;P.custom=!!P.name.trim()}
+  if(e.target.id==="ptext"){P.prompt=e.target.value;renderFx();dock()}});
 addEventListener("resize",()=>{if(phase==="sale"||phase==="done")drawChart()});
 addEventListener("pagehide",save);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
@@ -673,7 +804,8 @@ load();home();setTab("studio");
 let lastT=Date.now();
 setInterval(()=>{const n=Date.now();S.energy=clamp(S.energy+Math.max(0,n-lastT)/1000*regen(),0,maxE());lastT=n;hud()},60);
 setInterval(save,5000);
-if(!S.seen){S.seen=true;help();save()}
+if(S.over)showOver();else if(S.money<0)crisis();
+else if(!S.seen){S.seen=true;help();save()}
 </script>
 </body>
 </html>
