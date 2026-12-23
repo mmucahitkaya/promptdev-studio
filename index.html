@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0d16">
+<title>PromptDev Studio</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0a0d16; --ink:#eaf1f7; --mute:#93a1b5; --line:rgba(160,200,230,.16);
+  --glass:rgba(24,32,50,.58); --glass2:rgba(38,50,74,.55);
+  --mint:#3df5c4; --pink:#ff5c93; --amber:#ffc857; --sky:#64b8ff;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:16px;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);min-height:100vh;overflow-x:hidden;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(50vmax 40vmax at 100% -5%,rgba(255,92,147,.26),transparent 70%),
+  radial-gradient(55vmax 45vmax at -10% 45%,rgba(61,245,196,.17),transparent 70%),
+  radial-gradient(45vmax 40vmax at 90% 105%,rgba(100,184,255,.2),transparent 70%)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+button:disabled{cursor:not-allowed}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+h1,h2,h3{line-height:1.2;text-wrap:balance}
+[hidden]{display:none!important}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:var(--r);
+  -webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)} .small{font-size:14px}
+.pos{color:var(--mint)} .neg{color:var(--pink)} .gold{color:var(--amber)}
+
+/* üst alan */
+.brand{display:flex;align-items:center;gap:8px;padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:8px}
+.brand h1{font:700 18px var(--mono);letter-spacing:-.5px;flex:1}
+.brand h1 b{color:var(--mint);text-shadow:0 0 16px rgba(61,245,196,.6)}
+.caret{display:inline-block;width:9px;height:17px;background:var(--mint);vertical-align:-3px;margin-left:4px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.icon{width:44px;height:44px;border-radius:12px;font-size:18px;border:1px solid var(--line);background:var(--glass)}
+.hud{position:sticky;top:0;z-index:20;padding:8px 0}
+.hud .glass{padding:10px 14px;background:rgba(15,20,33,.84)}
+.stats{display:grid;grid-template-columns:1.15fr 1fr 1.1fr;gap:12px}
+.stat small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat strong{font:700 18px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:6px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--mint);transition:width .25s}
+.stat .bar{height:4px;margin-top:3px}.stat .bar i{background:var(--sky)}
+.energy{display:flex;align-items:center;gap:12px;margin-top:8px}
+.energy>div{flex:1;min-width:0}
+.energy p{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}
+.energy .bar i{background:linear-gradient(90deg,var(--amber),var(--mint))}
+.coffee{min-height:44px;padding:0 12px;border-radius:12px;background:rgba(255,200,87,.14);border:1px solid rgba(255,200,87,.45);color:var(--amber);font-weight:650;font-size:14px;white-space:nowrap}
+.coffee:disabled{opacity:.45}
+
+/* sekmeler */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:rgba(12,16,27,.93);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+nav button{flex:1;min-height:60px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+nav button span{font-size:20px;line-height:1.3}
+nav button[aria-selected=true]{color:var(--mint);font-weight:650}
+nav button[aria-selected=true]::before{content:"";position:absolute;top:-1px;width:44px;height:2px;background:var(--mint);box-shadow:0 0 12px var(--mint)}
+nav .dot{position:absolute;top:8px;left:calc(50% + 12px);width:9px;height:9px;border-radius:9px;background:var(--pink)}
+
+main{padding-top:8px}
+section>h2,.sec{font-size:18px;margin:24px 0 10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;width:100%;padding:10px 18px;border-radius:14px;font-weight:700;background:var(--mint);color:#04241b;box-shadow:0 0 28px rgba(61,245,196,.28);transition:transform .1s,filter .15s}
+.btn:active,.pick:active,.pc:active{transform:scale(.97)}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{background:rgba(255,255,255,.09);color:var(--mute);box-shadow:none}
+.btn.ghost{background:var(--glass2);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.hot{background:var(--pink);color:#2b0212;box-shadow:0 0 28px rgba(255,92,147,.3)}
+
+/* giriş */
+.hero{padding:26px 20px 20px;text-align:center}
+.hero .pet{font-size:60px;line-height:1.1;display:inline-block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px) rotate(-3deg)}}
+.hero h2{font-size:24px;margin:8px 0 6px}.hero p{margin:0 auto 18px;max-width:44ch}
+.trend{display:flex;gap:12px;align-items:center;padding:14px 16px;margin-top:12px;border-color:rgba(255,200,87,.35)}
+.trend>span{font-size:28px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row .ic{font-size:22px;white-space:nowrap}
+.row>div{flex:1;min-width:0}.row h3{font-size:16px;overflow-wrap:anywhere}
+.sc{font:700 18px var(--mono);padding:3px 9px;border-radius:9px;background:rgba(255,255,255,.07)}
+
+/* kurulum */
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(98px,1fr));gap:8px}
+.pick{min-height:88px;padding:10px 6px;text-align:center;border-radius:14px;border:1px solid var(--line);background:var(--glass);font-size:14px;font-weight:600;transition:transform .1s,border-color .15s,background .15s}
+.pick span{display:block;font-size:26px;line-height:1.3}
+.pick small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+.on{border-color:var(--mint)!important;background:rgba(61,245,196,.13)!important;box-shadow:0 0 20px rgba(61,245,196,.17)}
+.name{display:flex;gap:8px}
+.name input{flex:1;min-width:0;height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(5,8,15,.6);padding:0 14px;font-family:var(--mono)}
+.name .icon{height:48px;width:48px}
+.sech{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0 10px}
+.sech h2{font-size:18px}
+.sech button{min-height:44px;padding:0 12px;font-size:14px;color:var(--sky);font-weight:600}
+.sech button:disabled{opacity:.45}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.pc{position:relative;text-align:left;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--glass);display:flex;flex-direction:column;gap:6px;transition:transform .1s,border-color .15s,background .15s}
+.pc .top{display:flex;justify-content:space-between;align-items:center;font-size:22px;line-height:1.2}
+.pc .top em{font:600 14px var(--mono);color:var(--amber)}
+.pc h3{font-size:15px}
+.pc ul{list-style:none;padding:0;font-size:13px;line-height:1.45}
+.pc .syn{font-size:12px;font-weight:650;margin-top:auto}
+.pc:disabled{opacity:.62}
+.dock{position:sticky;bottom:calc(68px + env(safe-area-inset-bottom));z-index:10;margin-top:16px;padding:12px;background:rgba(15,20,33,.93)}
+.est{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:10px}
+.est small{display:block;font-size:12px;color:var(--mute)}.est b{font:700 17px var(--mono)}
+
+/* terminal */
+.term{overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;background:rgba(5,8,14,.84);border-color:rgba(61,245,196,.35);box-shadow:0 0 50px rgba(61,245,196,.1)}
+.term header{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line);font:13px var(--mono);color:var(--mute)}
+.term header i{width:10px;height:10px;border-radius:9px;background:var(--pink)}
+.term header i+i{background:var(--amber)}.term header i+i+i{background:var(--mint);margin-right:6px}
+.term header span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code{height:min(44vh,360px);overflow:hidden;padding:12px 14px;font:13px/1.65 var(--mono);display:flex;flex-direction:column;justify-content:flex-end}
+.code div{white-space:pre-wrap;overflow-wrap:anywhere}
+.code .k{color:var(--pink)}.code .s{color:var(--amber)}.code .c{color:#7e8da3}.code .f{color:var(--sky)}.code .ok{color:var(--mint)}.code .er{color:#2b0212;background:var(--pink);padding:0 6px;border-radius:4px}
+.prog{padding:14px;border-top:1px solid var(--line)}
+.prog p{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px}
+.prog .bar{height:12px}.prog .bar i{background:repeating-linear-gradient(115deg,var(--mint) 0 12px,#22c79b 12px 24px);background-size:200% 100%;transition:none}
+
+/* inceleme */
+.rev{padding:16px;margin-top:10px;display:flex;gap:14px;opacity:0;transform:translateY(14px);transition:.4s}
+.rev.in{opacity:1;transform:none}
+.rev .num{font:800 26px/1 var(--mono);width:60px;height:60px;flex:none;display:grid;place-items:center;border-radius:14px;border:2px solid currentColor}
+.rev h3{font-size:14px;color:var(--mute);font-weight:600}
+#verdict{scroll-margin-bottom:calc(84px + env(safe-area-inset-bottom))}
+.verdict{text-align:center;padding:22px 16px;margin-top:12px}
+.verdict .big{font:800 58px/1 var(--mono)}
+.feat{padding:14px 16px;margin:12px 0}
+.feat.w{border-color:var(--mint)}.feat.l{border-color:var(--pink)}
+.gap{display:grid;gap:10px;margin-top:14px}
+
+/* satış */
+.sale{padding:16px}
+.sale .big{font:800 40px/1.1 var(--mono);color:var(--amber);text-shadow:0 0 24px rgba(255,200,87,.35)}
+canvas#chart{display:block;width:100%;height:210px;margin:12px 0}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-top:14px}
+.kv small{display:block;font-size:12px;color:var(--mute)}.kv b{font:700 16px var(--mono)}
+
+/* market + arşiv */
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.up{padding:16px;display:flex;flex-direction:column;gap:10px}
+.up .h{display:flex;gap:12px;align-items:center}.up .h>span{font-size:34px}
+.up h3{font-size:17px}.pips{display:flex;gap:5px}.pips i{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.12)}.pips i.f{background:var(--mint);box-shadow:0 0 8px rgba(61,245,196,.6)}
+.up .btn{margin-top:auto}
+.scroll{overflow-x:auto;padding:12px}
+table{border-collapse:separate;border-spacing:5px;width:100%;min-width:330px;text-align:center;font-size:13px}
+th{font-weight:600;color:var(--mute)}th span{display:block;font-size:20px}
+td{height:42px;border-radius:9px;background:rgba(255,255,255,.05);font-size:19px}
+.ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+.ach div{padding:12px;font-size:14px}.ach span{font-size:26px;display:block}.ach .no{opacity:.5}.ach .no span{filter:grayscale(1)}
+.ach small{color:var(--mute);font-size:13px;display:block}
+
+dialog{margin:auto;width:min(440px,calc(100vw - 32px));max-height:86vh;overflow:auto;padding:22px;color:var(--ink);background:#141b2b;border:1px solid var(--line);border-radius:20px;box-shadow:0 30px 90px #000}
+dialog::backdrop{background:rgba(4,6,12,.74);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+dialog.bug{border-color:var(--pink);box-shadow:0 0 60px rgba(255,92,147,.35);animation:shake .4s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+dialog h2{font-size:21px;margin-bottom:8px}dialog .em{font-size:52px;line-height:1.2}
+dialog li{margin:8px 0}dialog ul{padding-left:20px}
+#toasts{position:fixed;z-index:60;left:16px;right:16px;top:calc(10px + env(safe-area-inset-top));display:grid;gap:8px;justify-items:center;pointer-events:none}
+.toast{padding:11px 16px;border-radius:12px;background:#22304a;border:1px solid rgba(61,245,196,.45);font-size:15px;max-width:420px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:up .3s}
+.toast.bad{border-color:var(--pink)}
+@keyframes up{from{opacity:0;transform:translateY(-16px)}}
+.conf{position:fixed;top:-20px;z-index:50;font-size:22px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(700deg)}}
+
+@media(min-width:760px){
+  body{padding-bottom:40px}
+  nav{position:static;max-width:1008px;margin:4px auto 0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  nav button{flex-direction:row;gap:8px;min-height:48px;font-size:15px}
+  nav .dot{position:static}
+  .dock{bottom:12px;display:flex;gap:16px;align-items:center}.dock .est{flex:1;margin:0}.dock .btn{width:auto;min-width:230px}
+  .hand{grid-template-columns:repeat(4,1fr)}
+  .stat strong{font-size:22px}
+  .narrow{max-width:680px;margin-inline:auto}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap brand">
+  <h1>Prompt<b>Dev</b> Studio<i class="caret"></i></h1>
+  <button class="icon" data-act="sound" id="snd" aria-label="Sesi aç veya kapat">🔊</button>
+  <button class="icon" data-act="help" aria-label="Nasıl oynanır">❔</button>
+</div>
+<div class="hud"><div class="wrap"><div class="glass">
+  <div class="stats">
+    <div class="stat"><small>💰 Bütçe</small><strong id="hMoney" class="gold"></strong></div>
+    <div class="stat"><small>📣 Takipçi</small><strong id="hFans"></strong></div>
+    <div class="stat"><small id="hRank"></small><strong id="hLvl"></strong><div class="bar"><i id="hXp"></i></div></div>
+  </div>
+  <div class="energy">
+    <div><p><span>⚡ API Kredisi</span><span class="mono" id="hEn"></span></p><div class="bar"><i id="hEnBar"></i></div></div>
+    <button class="coffee" data-act="coffee" id="cof"></button>
+  </div>
+</div></div></div>
+<nav role="tablist" aria-label="Bölümler">
+  <button role="tab" data-tab="studio"><span>🕹️</span>Stüdyo</button>
+  <button role="tab" data-tab="market"><span>🛒</span>Market<i class="dot" id="mDot" hidden></i></button>
+  <button role="tab" data-tab="archive"><span>🏆</span>Arşiv</button>
+</nav>
+<main class="wrap">
+  <section id="studio"></section>
+  <section id="market" hidden></section>
+  <section id="archive" hidden></section>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= VERİ ================= */
+const GENRES={
+  plat:{n:"Platformer",i:"🍄",w:["Zıpzıp","Koşusu","Sıçrayışı","Macerası"]},
+  rpg:{n:"RPG",i:"⚔️",w:["Destanı","Kronikleri","Efsanesi","Yemini"]},
+  br:{n:"Battle Royale",i:"🪂",w:["Arenası","Son 100","Kapışması","Bölgesi"]},
+  hyper:{n:"Hyper-casual",i:"👆",w:["Tap Tap","Dokun Geç","3 Saniye","Kaydırmaca"]},
+  horror:{n:"Korku",i:"👻",w:["Fısıltısı","Bodrumu","Kâbusu","Gece Vardiyası"]}};
+const THEMES={
+  cyber:{n:"Siberpunk",i:"🌃",w:["Neon","Krom","Glitch","Holo"]},
+  med:{n:"Orta Çağ",i:"🏰",w:["Şövalye","Mancınık","Kale","Ejderha"]},
+  space:{n:"Uzay",i:"🚀",w:["Galaksi","Kara Delik","Yörünge","Kozmik"]},
+  zombie:{n:"Zombi",i:"🧟",w:["Zombi","Çürük","Beyin","Mezarlık"]},
+  cat:{n:"Kedi",i:"🐱",w:["Miyav","Pati","Mırmır","Yumak"]}};
+const FIT={ // 0 uyumsuz, 1 idare eder, 2 efsane
+  plat:{cyber:1,med:1,space:2,zombie:0,cat:2}, rpg:{cyber:2,med:2,space:1,zombie:1,cat:0},
+  br:{cyber:1,med:0,space:1,zombie:2,cat:1}, hyper:{cyber:0,med:1,space:1,zombie:1,cat:2},
+  horror:{cyber:1,med:1,space:2,zombie:2,cat:0}};
+const FITS=[["🧊","Uyumsuz"],["👌","İdare eder"],["🔥","Efsane"]];
+// q kalite, h hype, b bug riski, e enerji, r gelir %, g sinerji, x ters, l açılış seviyesi
+const CARDS={
+  phys:{i:"🎱",n:"Akıcı Fizik Motoru",q:11,h:5,b:12,e:12,g:["plat","br"],x:[],l:1,rv:"Kutuları devirmek için iki saat harcadım. Pişman değilim."},
+  mtx:{i:"💳",n:"Mikro Ödeme Ekle",q:-9,h:-5,b:0,e:5,r:45,g:["hyper","br"],x:["rpg","horror"],l:1,rv:"Duraklat tuşu 4,99 dolar. Cesur bir karar."},
+  tap:{i:"☝️",n:"Tek Tuşla Oynanış",q:3,h:8,b:-8,e:5,g:["hyper","plat"],x:["rpg","br"],l:1,rv:"Oyunu dirseğimle bitirdim, erişilebilirlik harika."},
+  bit:{i:"🎵",n:"8-Bit Müzikler",q:5,h:8,b:0,e:4,g:["plat","hyper"],x:["horror"],l:1,rv:"Müzik üç gündür kafamda çalıyor. Lütfen durdurun."},
+  open:{i:"🗺️",n:"Açık Dünya",q:14,h:18,b:20,e:18,g:["rpg","br"],x:["hyper","plat"],l:1,rv:"Harita kocaman. İçinde bir ağaç ve bir bank var."},
+  story:{i:"📜",n:"Dallanan Hikâye",q:12,h:5,b:6,e:12,g:["rpg","horror"],x:["br","hyper"],l:1,rv:"47 farklı son var, hepsinde pişman oldum."},
+  ray:{i:"💡",n:"Işın İzleme",q:7,h:16,b:10,e:16,g:["horror"],x:["hyper"],l:1,rv:"Su birikintileri muhteşem. Ekran kartım artık ocak."},
+  test:{i:"🧪",n:"Otomatik Testler",q:3,h:-4,b:-16,e:8,g:[],x:[],l:1,rv:"Hiç çökmedi. Şüphelendim, iki kere kontrol ettim."},
+  net:{i:"🌐",n:"Çevrim İçi Mod",q:7,h:16,b:15,e:14,g:["br"],x:["horror"],l:1,rv:"Lobide 40 dakika bekledim, lobi oyundan güzeldi."},
+  jump:{i:"😱",n:"Ani Korkutma",q:4,h:12,b:4,e:6,g:["horror"],x:["hyper","rpg"],l:1,rv:"Çığlığıma komşu geldi. Şimdi birlikte oynuyoruz."},
+  meme:{i:"🐸",n:"Meme Enjeksiyonu",q:-3,h:22,b:4,e:4,g:["hyper","plat"],x:["rpg","horror"],l:1,rv:"Şakaların yarısı yükleme ekranında eskidi."},
+  clean:{i:"🧹",n:"Temiz Kod İste",q:6,h:-2,b:-10,e:10,g:[],x:[],l:1,rv:"Kaynak kodunu okudum ve ağladım. Çok güzeldi."},
+  loot:{i:"🎁",n:"Ganimet Sistemi",q:6,h:10,b:5,e:9,r:15,g:["rpg","br"],x:[],l:3,rv:"Efsanevi bir çorap düşürdüm. Hayatım değişti."},
+  npc:{i:"🗣️",n:"Konuşan NPC'ler",q:11,h:14,b:16,e:13,g:["rpg","horror"],x:["hyper"],l:5,rv:"Demirci bana kripto önerdi. Fazla gerçekçi."},
+  daily:{i:"📅",n:"Günlük Görevler",q:1,h:6,b:2,e:5,r:30,g:["hyper","br"],x:["horror"],l:7,rv:"Sabah 6'da alarm kurdum. Bu artık bir iş."},
+  photo:{i:"📸",n:"Foto Modu",q:4,h:18,b:0,e:7,g:["rpg","plat"],x:[],l:10,rv:"Oyunu oynamadım ama 900 fotoğraf çektim."},
+  early:{i:"🚧",n:"Erken Erişim",q:-7,h:20,b:10,e:-10,r:10,g:[],x:[],l:12,rv:"Ana menüde \"yakında\" yazıyor. Menü de yakında."},
+  proc:{i:"♾️",n:"Sonsuz Bölüm Üretimi",q:13,h:12,b:18,e:14,g:["plat","hyper"],x:["rpg"],l:14,rv:"9 milyar bölüm var, 8'i eğlenceli."},
+  stream:{i:"🎥",n:"Yayıncı Modu",q:3,h:28,b:3,e:8,g:["horror","br"],x:[],l:18,rv:"Oyunu değil, oynayanı izlemek için birebir."},
+  think:{i:"🧠",n:"Derin Düşünme Modu",q:18,h:4,b:-6,e:24,g:[],x:[],l:25,rv:"Oyun bana varoluşumu sorgulattı. Öğretici bölümdeydim."}};
+const MODELS=["v5.6","v6.0","v6.5","v7.0","v8.0","AGI (beta)"];
+const UPS={
+  ai:{i:"🤖",n:"Daha İyi AI Modeli",c:[1500,5000,16000,50000,160000],d:"Her seviye bug riskini 5 puan düşürür, oyun kalitesini artırır.",now:l=>"Şu an "+MODELS[l],nx:l=>MODELS[l]+" → "+MODELS[l+1]},
+  coffee:{i:"☕",n:"Hızlı Kahve Makinesi",c:[600,2000,7000,22000,70000],d:"API kredisi daha hızlı dolar.",now:l=>"Şu an +"+dec(1+l*.6)+"/sn",nx:l=>"+"+dec(1+l*.6)+" → +"+dec(1.6+l*.6)+"/sn"},
+  bot:{i:"📢",n:"Pazarlama Botu",c:[800,2600,9000,28000,90000],d:"Her oyunun getirdiği hype ve takipçiyi artırır.",now:l=>"Şu an +%"+l*20+" hype",nx:l=>"+%"+l*20+" → +%"+(l+1)*20+" hype"},
+  gpu:{i:"🔋",n:"GPU Çiftliği",c:[900,3000,10000,32000,95000],d:"API kredisi deponu büyütür, peş peşe daha çok oyun çıkar.",now:l=>"Şu an "+(100+l*25)+" depo",nx:l=>(100+l*25)+" → "+(125+l*25)+" depo"}};
+const BUGS=[
+  {i:"🍞",t:"Yapay zekâ tüm düşmanları dev ekmeğe dönüştürdü!",w:"Dev ekmekler viral oldu, fırıncılar odası teşekkür plaketi yolladı.",l:"Oyuncular \"gluten zorbalığı\" diye linç kampanyası başlattı."},
+  {i:"🎈",t:"Karakter yer çekimini unuttu, gökyüzüne doğru süzülüyor.",w:"\"Yılın en özgür hareket mekaniği\" seçildin.",l:"Kimse yere inemediği için ilk bölümü bitiren olmadı."},
+  {i:"🐔",t:"Son boss'un yerine çok sinirli bir tavuk geldi.",w:"Tavuğun peluş oyuncağı oyundan çok sattı.",l:"Tavuk fazla güçlü çıktı, forumlar alev aldı."},
+  {i:"🪞",t:"Tüm karakterler ana karakterin yüzünü kullanıyor.",w:"Eleştirmenler \"kimlik üzerine derin bir metafor\" dedi.",l:"Oyuncular kabus gördüğünü söyleyip iade istedi."},
+  {i:"🧾",t:"NPC'ler görev vermek yerine vergi beyannamesi soruyor.",w:"Muhasebeciler oyunu e-spora dönüştürdü.",l:"İnsanlar oyunda da mesai yapmak istemedi."},
+  {i:"🦆",t:"Bütün silah sesleri \"vak\" oldu.",w:"Vak sesi zil sesi listelerinde bir numara.",l:"Ördek severler bile \"yeter\" dedi."},
+  {i:"🖐️",t:"Ana karakterin sağ elinde artık 14 parmak var.",w:"14 parmakla piyano sahnesi internetin gözdesi oldu.",l:"Eldiven kozmetiği alanlar toplu iade açtı."},
+  {i:"🌀",t:"Menüdeki \"Çıkış\" tuşu yeni bir oyun başlatıyor.",w:"Ortalama oynama süresi rekor kırdı. Mecburen.",l:"Oyundan çıkamayanlar bilgisayarının fişini çekti."},
+  {i:"🥒",t:"Oyundaki para birimi kendiliğinden salatalık oldu.",w:"Salatalık ekonomisi üniversitede ders oldu.",l:"Salatalık enflasyonu %4.000'i görünce herkes bıraktı."},
+  {i:"🕺",t:"Ölen düşmanlar yok olmak yerine halay çekiyor.",w:"Halay zinciri modu düğünlerde oynanıyor.",l:"300 kişilik halay sunucuları çökertti."},
+  {i:"📞",t:"Yapay zekâ öğretici bölümü müşteri hizmetleri menüsüne çevirdi.",w:"\"Yılın en iyi hicvi\" ödülünü aldın.",l:"Oyuncular hâlâ temsilciye bağlanmayı bekliyor."},
+  {i:"🐈",t:"Kaydet tuşunun üstünde bir kedi yatıyor ve kalkmıyor.",w:"Oyuncular kediyi rahatsız etmemek için oyunu tek seferde bitirdi.",l:"Kimse ilerlemesini kaydedemedi. Kedi memnun."}];
+const PRESS=[["Piksel Postası",0],["Lag Times",-.4],["Kahveli Oyuncu",.3],["GG Dergi",.2],["Joystick Ajansı",0],["Tuşlara Basan Teyze",.5],["Huysuz Eleştirmen",-.8],["Kare Hızı Bülteni",-.2],["Gece 3 İncelemeleri",.2]];
+const QUOTES=[
+ ["Bilgisayarım oyunu açmayı reddetti, haklıymış.","Kaldırma programı oyundan daha eğlenceliydi.","Fragmanı kapatınca daha iyi hissettim.","Prompt'a \"kötü olsun\" mu yazdınız?","İade formunu doldurmak daha akıcı bir deneyimdi.","Kedim klavyede yürüdü, daha iyisini yaptı."],
+ ["Fikir güzel, oyun ise fikrin yanından geçmiş.","İlk on dakika iyi. Oyun on bir dakika.","Bir şeyler var ama ne olduğunu yapay zekâ da bilmiyor.","İndirimde, yağmurlu bir günde, belki.","Kötü değil. Annemin \"ilginç olmuş\" demesi gibi.","Otobüste oynadım, durağımı kaçırmadım."],
+ ["Bir tur daha derken akşam yemeğini kaçırdım.","Ufak pürüzleri var ama gülümsetiyor.","Bunu bir insan yapsa altı yıl sürerdi.","Arkadaşlarıma önerdim, hâlâ arkadaşız.","Beklentim düşüktü, utandım.","Sağlam iş. Klavyem de öyle düşünüyor."],
+ ["İşi bıraktım, artık tam zamanlı bunu oynuyorum.","Başyapıt. Ekrana sarılıp ağladım.","Yılın oyunu, belki gelecek yılın da.","Yapay zekâ sanat yapamaz diyordum, özür dilerim.","Puan sistemimiz 10'da bitiyor, maalesef.","Torunlarıma anlatacağım tek şey bu oyun."]];
+const COMBOQ=["Bu tür ile temayı kim yan yana koydu?",null,"Tür ve tema birbiri için yaratılmış."];
+const RANKS=[[1,"Garaj"],[5,"Indie"],[12,"Butik"],[22,"Stüdyo"],[35,"Yayıncı"],[50,"Dev"],[70,"İmparator"],[90,"Efsane"]];
+const ACH={
+  first:["🐣","İlk Adım","İlk oyununu yayınla"], hit:["🌟","Başyapıt","Ortalama 9+ puan al"],
+  flop:["💩","Kült Klasik","3'ün altında puan al"], brave:["🎲","Bu Bir Özellik!","Bug'ı özellik diye sat, tuttur"],
+  lynch:["🔥","Linç Kurbanı","Bug yüzünden linç ye"], ten:["🏭","Üretim Bandı","10 oyun yayınla"],
+  rich:["🤑","Altı Hane","Tek oyundan $100.000 kazan"], fans:["📣","Fenomen","100.000 takipçiye ulaş"],
+  scout:["🧭","Kâşif","25 tür-tema uyumunu keşfet"], agi:["🧠","Tekillik","AGI (beta) modelini satın al"]};
+
+/* ================= DURUM ================= */
+const KEY="promptdev-studio-v1";
+const fresh=()=>({money:1000,energy:100,fans:50,lvl:1,xp:0,up:{ai:0,coffee:0,bot:0,gpu:0},games:[],count:0,total:0,found:{},ach:{},
+  hand:[],trend:null,sound:true,pending:0,refund:0,seen:false,t:Date.now()});
+let S=fresh(), P=null, phase="home", noSave=false;
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+function dec(n,d=1){return n.toLocaleString("tr-TR",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function num(n){n=Math.floor(n);return n>=1e9?dec(n/1e9,2)+" Mr":n>=1e6?dec(n/1e6,2)+" Mn":n.toLocaleString("tr-TR")}
+const usd=n=>"$"+num(n);
+const sign=n=>(n>0?"+":n<0?"−":"")+Math.abs(n);
+const maxE=()=>100+S.up.gpu*25, regen=()=>1+S.up.coffee*.6, coffeeCost=()=>60+S.lvl*6, xpNeed=()=>Math.round(15+S.lvl*1.2);
+const rank=()=>RANKS.filter(r=>S.lvl>=r[0]).pop()[1];
+const col=s=>s>=7.5?"pos":s>=5?"gold":"neg";
+
+function save(){if(noSave)return;S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){
+  let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(d&&typeof d==="object"){
+    const f=fresh();
+    for(const k in f)if(d[k]!=null&&typeof d[k]===typeof f[k]||k==="trend")f[k]=d[k]??f[k];
+    f.up={...fresh().up,...f.up};
+    for(const k in f.up)f.up[k]=clamp(f.up[k]|0,0,5);
+    f.lvl=clamp(f.lvl|0,1,100);
+    if(!Array.isArray(f.games))f.games=[];
+    f.hand=Array.isArray(f.hand)?f.hand.filter(c=>CARDS[c]):[];
+    S=f;
+    if(S.refund>0){S.energy+=S.refund;S.refund=0;setTimeout(()=>toast("Yarım kalan projenin kredisi iade edildi."),600)}
+    if(S.pending>0){S.money+=S.pending;S.total+=S.pending;const v=S.pending;S.pending=0;setTimeout(()=>toast("Sen yokken satışlar sürdü: +"+usd(v)),600)}
+    S.energy=clamp(S.energy+Math.max(0,(Date.now()-S.t)/1000)*regen(),0,maxE());
+  }
+  if(!S.trend||!(GENRES[S.trend.id]||THEMES[S.trend.id]))newTrend();
+  if(S.hand.length<8)deal();
+}
+function newTrend(){const old=S.trend&&S.trend.id;let id;do id=pick([...Object.keys(GENRES),...Object.keys(THEMES)]);while(id===old);S.trend={id,left:3}}
+const trendInfo=()=>GENRES[S.trend.id]||THEMES[S.trend.id];
+function deal(){
+  const pool=Object.keys(CARDS).filter(k=>CARDS[k].l<=S.lvl);
+  let h;do h=shuffle(pool).slice(0,8);while(!h.some(k=>CARDS[k].b<0));
+  S.hand=h;
+}
+
+/* ================= SES ================= */
+let AC=null;
+function tone(f,t=0,d=.09,type="sine",v=.12,to){
+  if(!S.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;
+    o.type=type;o.frequency.setValueAtTime(f,s);if(to)o.frequency.exponentialRampToValueAtTime(to,s+d);
+    g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.008);g.gain.exponentialRampToValueAtTime(.0001,s+d);
+    o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.03);
+  }catch(e){}
+}
+const SFX={
+  click:()=>tone(620,0,.06,"triangle",.1,880), sel:()=>{tone(520,0,.06,"triangle");tone(780,.05,.08,"triangle")},
+  type:()=>tone(rnd(900,1500),0,.025,"square",.018), coin:()=>{tone(988,0,.07,"square",.05);tone(1319,.06,.14,"square",.05)},
+  tick:p=>tone(500+p*700,0,.05,"sine",.05), bad:()=>{tone(220,0,.18,"sawtooth",.08,110);tone(160,.16,.25,"sawtooth",.08,70)},
+  good:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.18,"triangle",.12)), coffee:()=>[300,380,480].forEach((f,i)=>tone(f,i*.07,.1,"sine",.12,f*1.4)),
+  no:()=>tone(180,0,.12,"square",.05), rev:s=>tone(260+s*70,0,.2,"triangle",.14)};
+
+/* ================= ORTAK UI ================= */
+function toast(t,bad){const e=document.createElement("div");e.className="toast"+(bad?" bad":"");e.textContent=t;$("toasts").append(e);
+  while($("toasts").children.length>3)$("toasts").firstChild.remove();setTimeout(()=>e.remove(),3600)}
+function confetti(list){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  for(let i=0;i<32;i++){const e=document.createElement("i");e.className="conf";e.textContent=pick(list);e.style.left=rnd(0,96)+"vw";e.style.animationDuration=rnd(1.8,3.8)+"s";e.style.animationDelay=rnd(0,.7)+"s";document.body.append(e);setTimeout(()=>e.remove(),4700)}}
+let dlgLock=false;
+function openDlg(html,cls="",lock=false){const d=$("dlg");d.className=cls;d.innerHTML=html;dlgLock=lock;if(!d.open)d.showModal()}
+$("dlg").addEventListener("cancel",e=>{if(dlgLock)e.preventDefault()});
+$("dlg").addEventListener("close",()=>{if(dlgLock)$("dlg").showModal()}); // çift Esc / geri tuşu kilitli pencereyi kapatamaz
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg")&&!dlgLock)$("dlg").close()});
+function unlock(id){if(S.ach[id])return;S.ach[id]=1;toast("🏆 Başarım: "+ACH[id][1]);if(tab==="archive")renderArchive()}
+
+const disp={m:null,f:null};let hudKey="";
+function hud(){
+  if(disp.m===null){disp.m=S.money;disp.f=S.fans}
+  for(const [k,v] of [["m",S.money],["f",S.fans]]){disp[k]+=(v-disp[k])*.22;if(Math.abs(v-disp[k])<1)disp[k]=v}
+  const key=[Math.floor(disp.m),Math.floor(disp.f),Math.floor(S.energy),S.money>=coffeeCost(),S.lvl,S.xp,S.sound,JSON.stringify(S.up)].join();
+  if(key===hudKey)return;hudKey=key;
+  $("hMoney").textContent=usd(disp.m);$("hFans").textContent=num(disp.f);
+  $("hRank").textContent="🏢 "+rank();$("hLvl").textContent="Sv. "+S.lvl;$("hXp").style.width=(S.lvl>=100?100:S.xp/xpNeed()*100)+"%";
+  $("hEn").textContent=Math.floor(S.energy)+"/"+maxE();$("hEnBar").style.width=S.energy/maxE()*100+"%";
+  $("cof").textContent="☕ +40 · "+usd(coffeeCost());$("cof").disabled=S.money<coffeeCost()||S.energy>=maxE()-1;
+  $("snd").textContent=S.sound?"🔊":"🔇";
+  $("mDot").hidden=!Object.keys(UPS).some(k=>S.up[k]<5&&S.money>=UPS[k].c[S.up[k]]);
+  if(tab==="market")for(const b of document.querySelectorAll("[data-act=buy]"))b.disabled=S.money<UPS[b.dataset.id].c[S.up[b.dataset.id]];
+  if(phase==="setup")dock();
+}
+let tab="studio";
+function setTab(t){tab=t;for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",b.dataset.tab===t);
+  for(const id of ["studio","market","archive"])$(id).hidden=id!==t;
+  if(t==="market")renderMarket();if(t==="archive")renderArchive();if(t==="studio"&&phase==="sale")drawChart();
+  scrollTo(0,0);hudKey=""}
+const gameRow=g=>`<div class="row"><span class="ic">${GENRES[g.g].i}${THEMES[g.t].i}</span><div><h3>${esc(g.n)}</h3><p class="small mute">${usd(g.m)} gelir</p></div><span class="sc ${col(g.s)}">${dec(g.s)}</span></div>`;
+
+/* ================= STÜDYO: GİRİŞ ================= */
+function home(){
+  phase="home";P=null;const t=trendInfo();
+  $("studio").innerHTML=`<div class="narrow">
+  <div class="glass hero"><span class="pet">${S.count?"👩‍💻":"🤖"}</span>
+    <h2>${S.count?"Sıradaki hit ne olsun?":"Garajın hazır, yapay zekân da."}</h2>
+    <p class="mute">${S.count?`${S.count} oyun yayınladın, toplam ${usd(S.total)} kazandın.`:"Tür ve tema seç, üç prompt kartı ver, gerisini AI halletsin. Çoğunlukla."}</p>
+    <button class="btn" data-act="new">🚀 Yeni Proje Başlat</button></div>
+  <div class="glass trend"><span>${t.i}</span><div><b>Trend: ${t.n}</b><p class="small mute">Bu trendi yakalayan oyunlar %40 fazla satar. ${S.trend.left} oyun sonra değişir.</p></div></div>
+  ${S.games.length?`<h2 class="sec">Son oyunların</h2><div class="glass">${S.games.slice(0,3).map(gameRow).join("")}</div>`:""}</div>`;
+}
+
+/* ================= STÜDYO: KURULUM ================= */
+function makeName(){const g=GENRES[P.g||pick(Object.keys(GENRES))],t=THEMES[P.t||pick(Object.keys(THEMES))];return pick(t.w)+" "+pick(g.w)+(Math.random()<.2?" "+pick(["2","Ultra","Turbo","DX","2099"]):"")}
+function setup(){phase="setup";P={g:null,t:null,c:[],name:"",custom:false};P.name=makeName();renderSetup();scrollTo(0,0)}
+function tile(kind,id,o){
+  const on=P[kind]===id,hot=S.trend.id===id;let note=hot?"📈 Trend":"";
+  if(kind==="t"&&P.g&&S.found[P.g+id]){const f=FITS[FIT[P.g][id]];note=f[0]+" "+f[1]}
+  return `<button class="pick ${on?"on":""}" aria-pressed="${on}" data-act="pick" data-k="${kind}" data-id="${id}"><span>${o.i}</span>${o.n}<small>${note||"&nbsp;"}</small></button>`}
+function cardHtml(id){
+  const c=CARDS[id],on=P.c.includes(id),up=[],dn=[];
+  const add=(v,t,inv)=>{if(v)((v>0)!==!!inv?up:dn).push(t)};
+  add(c.q,"Kalite "+sign(c.q));add(c.h,"Hype "+sign(c.h));add(c.r,"Gelir +%"+c.r);add(c.b,"Bug riski "+sign(c.b),true);
+  const syn=P.g?(c.g.includes(P.g)?`<span class="syn pos">✨ ${GENRES[P.g].n} sinerjisi</span>`:c.x.includes(P.g)?`<span class="syn neg">💢 Türle çatışıyor</span>`:""):"";
+  return `<button class="pc ${on?"on":""}" aria-pressed="${on}" data-act="card" data-id="${id}" ${!on&&P.c.length>=3?"disabled":""}>
+  <span class="top">${c.i}<em>⚡${sign(c.e).replace("+","")}</em></span><h3>${c.n}</h3>
+  <ul>${up.map(x=>`<li class="pos">▲ ${x}</li>`).join("")}${dn.map(x=>`<li class="neg">▼ ${x}</li>`).join("")}</ul>${syn}</button>`}
+function renderSetup(){
+  const keep=document.activeElement&&document.activeElement.dataset||{};
+  $("studio").innerHTML=`
+  <div class="sech"><h2>1. Tür seç</h2><button data-act="home">Vazgeç</button></div>
+  <div class="picks">${Object.keys(GENRES).map(k=>tile("g",k,GENRES[k])).join("")}</div>
+  <h2 class="sec">2. Tema seç</h2><div class="picks">${Object.keys(THEMES).map(k=>tile("t",k,THEMES[k])).join("")}</div>
+  <h2 class="sec">3. Oyunun adı</h2><div class="name"><input id="gname" maxlength="28" autocomplete="off" aria-label="Oyunun adı" value="${esc(P.name)}"><button class="icon" data-act="dice" aria-label="Rastgele ad">🎲</button></div>
+  <div class="sech"><h2>4. Prompt kartları <span class="mute mono">${P.c.length}/3</span></h2><button data-act="reroll" ${S.energy<4?"disabled":""}>🔄 Yenile (⚡4)</button></div>
+  <div class="hand">${S.hand.map(cardHtml).join("")}</div>
+  <div class="glass dock"><div class="est"><div><small>Maliyet</small><b id="eC"></b></div><div><small>Bug riski</small><b id="eB"></b></div><div><small>Hype</small><b id="eH"></b></div></div>
+  <button class="btn" data-act="gen" id="gen"></button></div>`;
+  if(keep.act){const q=keep.id?`[data-act="${keep.act}"][data-id="${keep.id}"]`:`[data-act="${keep.act}"]`;const e=$("studio").querySelector(q);if(e)e.focus({preventScroll:true})}
+  dock();
+}
+const cost=p=>Math.max(8,15+p.c.reduce((a,c)=>a+CARDS[c].e,0));
+const risk=p=>clamp(30+p.c.reduce((a,c)=>a+CARDS[c].b,0)-S.up.ai*5,3,85);
+const hype=p=>Math.round(p.c.reduce((a,c)=>a+CARDS[c].h,0)*(1+S.up.bot*.2)+S.up.bot*4);
+function dock(){
+  if(!$("gen"))return;const c=cost(P),r=risk(P);
+  $("eC").textContent="⚡"+c;$("eC").className=S.energy>=c?"":"neg";
+  $("eB").textContent="%"+r;$("eB").className=r>50?"neg":r>30?"gold":"pos";
+  const h=hype(P);$("eH").textContent=sign(h);$("eH").className=h>0?"pos":"";
+  let m="⚡ AI ile Üret",ok=true;
+  if(!P.g){m="Önce tür seç";ok=false}else if(!P.t){m="Tema seç";ok=false}else if(P.c.length<3){m=(3-P.c.length)+" kart daha seç";ok=false}
+  else if(S.energy<c){m="Kredi doluyor… "+Math.ceil((c-S.energy)/regen())+" sn";ok=false}
+  const b=$("gen");if(b.textContent!==m)b.textContent=m;b.disabled=!ok;
+}
+
+/* ================= STÜDYO: ÜRETİM ================= */
+let prodTimer=0;
+function codeLines(){
+  const g=GENRES[P.g].n,t=THEMES[P.t].n,k=s=>`<span class="k">${s}</span>`,s=x=>`<span class="s">"${x}"</span>`,f=x=>`<span class="f">${x}</span>`,c=x=>`<span class="c">// ${x}</span>`;
+  const cards=P.c.map(id=>CARDS[id].n);
+  return [
+   ()=>`${k("import")} { ${f(pick(["Eğlence","Kaos","Umut","Kahve"]))} } ${k("from")} ${s(pick(["./ilham","stackoverflow","./son_dakika","@evren/core"]))}`,
+   ()=>`${k("const")} dünya = ${k("await")} ai.${f("üret")}(${s(t)}, { tür: ${s(g)} })`,
+   ()=>`ai.${f("ekle")}(${s(pick(cards))}) ${c(pick(["umarım çalışır","dokunma, çalışıyor","bunu ben yazmadım"]))}`,
+   ()=>`${k("if")} (oyuncu.${f("sıkıldı")}()) ${f("patlat")}(${s(pick(["her şeyi","bir varil","menüyü"]))})`,
+   ()=>`${k("for")} (${k("let")} i = 0; i < ${rnd(99,9999)|0}; i++) ${f("doğur")}(${s(pick(["düşman","ağaç","coin","ördek"]))})`,
+   ()=>`<span class="ok">✓</span> ${pick(["shader derlendi","doku üretildi","bölüm tasarlandı","NPC'ler eğitildi","müzik bestelendi"])} <span class="c">${rnd(12,980)|0}ms</span>`,
+   ()=>c(pick(["TODO: bunu sonra düzelt (asla)","burada ne yaptığımı bilmiyorum","sihir, dokunma","kahve bitti, dikkat","neden çalışıyor??"])),
+   ()=>`${k("while")} (${k("true")}) { ${f("hypeOluştur")}() } ${c("sonsuz hype")}`,
+   ()=>`${k("function")} ${f("zıpla")}(güç = ${rnd(1,99)|0}) { ${k("return")} güç * ${s("🚀")} }`,
+   ()=>`<span class="c">&gt; token: ${num(rnd(1e3,9e5))} · sıcaklık: ${dec(rnd(.1,1.9))}</span>`,
+   ()=>`${k("try")} { ${f("yayınla")}() } ${k("catch")} { ${f("özellikDe")}() }`];
+}
+function produce(){
+  const c=cost(P);if(!P.g||!P.t||P.c.length<3||S.energy<c)return SFX.no();
+  P.name=(P.name||"").trim()||makeName();P.risk=risk(P);P.hype=hype(P);
+  S.energy-=c;S.refund=c;save();phase="prod";SFX.good();
+  P.bugAt=Math.random()*100<P.risk?rnd(35,75):null;P.bug=null;P.out=null;P.prog=0;P.paused=false;
+  $("studio").innerHTML=`<div class="narrow"><div class="glass term" data-act="boost">
+   <header><i></i><i></i><i></i><span>promptdev@${MODELS[S.up.ai]} ~ ${esc(P.name)}</span></header>
+   <div class="code" id="code" aria-hidden="true"></div>
+   <div class="prog"><p><span id="pStage"></span><b class="mono" id="pPct">%0</b></p><div class="bar"><i id="pBar"></i></div></div></div>
+   <p class="mute small" style="text-align:center;margin-top:12px">Terminale dokundukça AI daha hızlı yazar 👆</p></div>`;
+  scrollTo(0,0);
+  line(`<span class="ok">$</span> ai üret --tür "${GENRES[P.g].n}" --tema "${THEMES[P.t].n}"`);
+  P.c.forEach(id=>line(`  <span class="c">+ prompt:</span> ${CARDS[id].i} ${CARDS[id].n}`));
+  const L=codeLines();let last=performance.now(),acc=0;
+  clearInterval(prodTimer);
+  prodTimer=setInterval(()=>{
+    const now=performance.now(),dt=Math.min(now-last,1000);last=now;if(P.paused)return;
+    P.prog+=dt/70;acc+=dt;if(acc>150){acc=0;line(pick(L)());SFX.type()}
+    if(P.bugAt!==null&&P.prog>=P.bugAt){P.prog=P.bugAt;P.bugAt=null;bugEvent()}
+    const v=Math.min(100,P.prog);if($("pBar")){$("pBar").style.width=v+"%";$("pPct").textContent="%"+Math.floor(v);
+      $("pStage").textContent=["Prompt okunuyor…","Dünya kuruluyor…","Oynanış yazılıyor…","Hatalar gizleniyor…","Paketleniyor…"][Math.min(4,v/20|0)]}
+    if(P.prog>=100){clearInterval(prodTimer);release()}
+  },50);
+}
+function line(h){const b=$("code");if(!b)return;const d=document.createElement("div");d.innerHTML=h;b.append(d);while(b.children.length>26)b.firstChild.remove()}
+function boost(){if(phase!=="prod"||P.paused)return;P.prog=Math.min(P.bugAt===null?100:P.bugAt,P.prog+1.2);line(pick(codeLines())());SFX.type()}
+function bugEvent(){
+  P.paused=true;P.bug=pick(BUGS);SFX.bad();line(`<span class="er">HATA: ai_halüsinasyonu.exe</span>`);
+  const can=S.money>=150;
+  openDlg(`<div class="em">${P.bug.i}</div><h2>AI halüsinasyonu!</h2><p>${P.bug.t}</p><div class="gap">
+  <button class="btn ghost" data-act="fix" ${can?"":"disabled"}>🔧 ${can?"$150 harca, düzelt":"Düzeltmek $150, paran yetmiyor"}</button>
+  <button class="btn hot" data-act="feature">🎲 Özellik olarak bırak</button></div>
+  <p class="small mute" style="margin-top:12px">Özellik yaparsan yarı yarıya: ya çok beğenilir ya linç yersin.</p>`,"bug",true);
+}
+function resolveBug(fix){
+  if(!P||!P.paused||!P.bug)return;
+  if(fix){if(S.money<150)return;S.money-=150;P.out=null;line(`<span class="ok">✓ hata düzeltildi (−$150)</span>`);SFX.coin()}
+  else{P.out=Math.random()<.5?"w":"l";line(`<span class="s">"bu bir hata değil, özellik"</span> <span class="c">// commit edildi</span>`);SFX.sel()}
+  dlgLock=false;$("dlg").close();P.paused=false;save();
+}
+
+/* ================= YAYIN + İNCELEME ================= */
+function rawQuality(p){
+  let q=3.2+[-.9,.3,1.3][FIT[p.g][p.t]]+S.up.ai*.4-(S.lvl-1)*.018;
+  for(const id of p.c){const c=CARDS[id];q+=c.q*.08+(c.g.includes(p.g)?.35:c.x.includes(p.g)?-.5:0)}
+  if(S.games.slice(0,2).some(g=>g.g===p.g&&g.t===p.t))q-=1;
+  if(p.out==="w")q+=1.5;if(p.out==="l")q-=2;
+  return q;
+}
+function release(){
+  phase="review";
+  P.repeat=S.games.slice(0,2).some(g=>g.g===P.g&&g.t===P.t);
+  const q=rawQuality(P)+rnd(-.5,.5),fit=FIT[P.g][P.t],used=new Set();
+  P.revs=shuffle(PRESS).slice(0,3).map(([n,b],i)=>{
+    const s=clamp(Math.round((q+b+rnd(-.5,.5))*2)/2,1,10);let t;
+    if(i===0)t=CARDS[pick(P.c)].rv;else if(i===1&&COMBOQ[fit]&&Math.random()<.5)t=COMBOQ[fit];
+    else{const pool=QUOTES[s<4?0:s<6.5?1:s<8.5?2:3].filter(x=>!used.has(x));t=pick(pool)}
+    used.add(t);return{n,s,t}});
+  P.score=P.revs.reduce((a,r)=>a+r.s,0)/3;
+  P.trend=S.trend.id===P.g||S.trend.id===P.t;
+  let hy=P.hype+(P.out==="w"?50:P.out==="l"?-25:0);hy=Math.max(-50,hy);
+  const rev=P.c.reduce((a,c)=>a+(CARDS[c].r||0),0);
+  P.income=Math.round(170*Math.sqrt(S.fans)*Math.pow(P.score/10,2.2)*(1+hy/100)*(1+rev/100)*(P.trend?1.4:1)*rnd(.92,1.08));
+  let df=P.score>=4.5?(P.score-4.5)*(8+Math.pow(S.fans,.72)*.45)*(1+hy/100):-(4.5-P.score)*S.fans*.03;
+  if(P.out==="l")df-=S.fans*.08;
+  P.df=Math.round(Math.max(df,10-S.fans));S.fans+=P.df;
+  P.newFit=!S.found[P.g+P.t];S.found[P.g+P.t]=1;
+  S.refund=0;S.pending=P.income;S.count++;
+  P.rec={n:P.name,g:P.g,t:P.t,s:P.score,m:P.income};S.games.unshift(P.rec);S.games.length=Math.min(S.games.length,30);
+  if(--S.trend.left<=0)newTrend();
+  P.lv0=S.lvl;addXp(P.score);deal();save();
+  $("studio").innerHTML=`<div class="narrow"><h2 class="sec" style="margin-top:12px">📰 ${esc(P.name)} yayında!</h2>
+  ${P.out?`<div class="glass feat ${P.out}"><b class="${P.out==="w"?"pos":"neg"}">${P.out==="w"?"🎉 Bug çok beğenildi!":"🔥 Linç yedin!"}</b><p>${P.bug[P.out]}</p></div>`:""}
+  ${P.revs.map(r=>`<div class="glass rev ${col(r.s)}"><div class="num">${dec(r.s).replace(",0","")}</div><div style="color:var(--ink)"><h3>${r.n}</h3><p>“${r.t}”</p></div></div>`).join("")}
+  <div id="verdict"></div></div>`;
+  scrollTo(0,0);
+  const me=P;[...document.querySelectorAll(".rev")].forEach((e,i)=>setTimeout(()=>{if(P!==me)return;e.classList.add("in");SFX.rev(me.revs[i].s)},500+i*850));
+  setTimeout(()=>{if(P===me&&phase==="review")verdict()},3200);
+}
+function addXp(score){
+  if(score<4){if(S.lvl>1){S.lvl--;S.xp=0}return}
+  S.xp+=Math.round(score*score);
+  while(S.lvl<100&&S.xp>=xpNeed()){S.xp-=xpNeed();S.lvl++}
+  if(S.lvl>=100)S.xp=0;
+  if(S.lvl>P.lv0)S.energy=Math.min(maxE(),S.energy+25);
+}
+function verdict(){
+  const s=P.score,f=FITS[FIT[P.g][P.t]];
+  const title=s>=9?"Başyapıt!":s>=7.5?"Hit oldu!":s>=6?"Sağlam iş":s>=4.5?"Eh işte":s>=3?"Olmadı bu":"Efsanevi fiyasko";
+  const facts=[`Tür-tema uyumu: ${f[0]} ${f[1]}${P.newFit?" (yeni keşif)":""}`];
+  if(P.trend)facts.push("📈 Trendi yakaladın, satışlar +%40");
+  if(P.repeat)facts.push("🥱 Aynı formül tekrarlandı, puan düştü");
+  $("verdict").innerHTML=`<div class="glass verdict"><p class="mute">Ortalama puan</p><div class="big ${col(s)}">${dec(s)}</div><h2 style="margin:8px 0">${title}</h2>
+  ${facts.map(x=>`<p class="small">${x}</p>`).join("")}<p class="small">📣 Takipçi: <b class="${P.df<0?"neg":"pos"}">${P.df<0?"−":"+"}${num(Math.abs(P.df))}</b></p></div>
+  <div class="gap"><button class="btn" data-act="sell">💸 Satışları Başlat</button></div>`;
+  $("verdict").scrollIntoView({behavior:"smooth",block:"nearest"});
+  if(s>=7.5){SFX.good();confetti(["🎉","⭐","💚",THEMES[P.t].i,GENRES[P.g].i])}else if(s<4.5)SFX.bad();else SFX.sel();
+  if(S.lvl>P.lv0){toast(`⬆️ Seviye ${S.lvl}! ⚡+25 kredi`);const nw=Object.values(CARDS).filter(c=>c.l>P.lv0&&c.l<=S.lvl);nw.forEach(c=>toast(`🃏 Yeni kart açıldı: ${c.i} ${c.n}`))}
+  else if(S.lvl<P.lv0)toast("⬇️ İtibar düştü: Seviye "+S.lvl,true);
+  unlock("first");if(s>=9)unlock("hit");if(s<3)unlock("flop");if(P.out==="w")unlock("brave");if(P.out==="l")unlock("lynch");
+  if(S.count>=10)unlock("ten");if(S.fans>=1e5)unlock("fans");if(Object.keys(S.found).length>=25)unlock("scout");save();
+}
+
+/* ================= SATIŞ (10 sn canlı grafik) ================= */
+let saleTimer=0;
+function sell(){
+  if(phase!=="review")return;phase="sale";SFX.coin();
+  const N=100,w=[],pk=clamp(P.score/10,.2,1)*28+4;let a=0;
+  for(let i=0;i<N;i++){const x=(i+1)/pk;a=a*.7+rnd(-.3,.3);w.push(Math.max(.03,x*Math.exp(1-x)+.12+a*.35))}
+  const sum=w.reduce((x,y)=>x+y);P.w=w.map(x=>x/sum);P.pts=[];P.i=0;P.earn=0;P.share=0;P.left=P.income;
+  $("studio").innerHTML=`<div class="narrow"><div class="glass sale"><p class="mute">${esc(P.name)} · toplam satış</p><div class="big" id="sEarn">$0</div>
+  <canvas id="chart" role="img" aria-label="Saniyelik satış geliri grafiği"></canvas>
+  <div class="kv"><div><small>Puan</small><b class="${col(P.score)}">${dec(P.score)}</b></div><div><small>Kalan süre</small><b id="sT">10 sn</b></div><div><small>Paylaşım bonusu</small><b class="pos" id="sB">+%0</b></div></div></div>
+  <div class="gap" id="sAct"><button class="btn hot" data-act="share">📣 Paylaş! (dokundukça satış artar)</button></div></div>`;
+  scrollTo(0,0);drawChart();
+  const t0=performance.now();let tk=0;clearInterval(saleTimer);
+  saleTimer=setInterval(()=>{
+    const el=performance.now()-t0,to=Math.min(N,Math.floor(el/100));
+    while(P.i<to){const base=P.i===N-1?P.left:P.income*P.w[P.i],v=base*(1+P.share/100);P.left-=base;S.pending=Math.max(0,P.left);
+      S.money+=v;S.total+=v;P.earn+=v;P.pts.push(v*10);P.i++}
+    if($("sEarn")){$("sEarn").textContent=usd(P.earn);$("sT").textContent=Math.max(0,Math.ceil(10-el/1000))+" sn"}
+    if(++tk%5===0)SFX.tick(P.pts.length?P.pts[P.pts.length-1]/Math.max(...P.pts):0);
+    drawChart();if(P.i>=N){clearInterval(saleTimer);endSale()}
+  },60);
+}
+function share(){if(phase!=="sale")return;if(P.share<25){P.share++;SFX.click()}$("sB").textContent="+%"+P.share+(P.share>=25?" maks":"")}
+function nice(v){const p=Math.pow(10,Math.floor(Math.log10(v))),m=v/p;return(m<=1?1:m<=2?2:m<=5?5:10)*p}
+function drawChart(){
+  const c=$("chart");if(!c||!c.clientWidth)return;const W=c.clientWidth,H=c.clientHeight,d=Math.min(3,devicePixelRatio||1);
+  if(c.width!==Math.round(W*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
+  const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+  const pts=P.pts,mx=nice(Math.max(10,...pts)*1.08),L=52,R=W-10,T=20,B=H-22;
+  x.font="12px ui-monospace,Menlo,Consolas,monospace";x.fillStyle="#93a1b5";x.textBaseline="middle";x.lineWidth=1;
+  const sh=v=>"$"+(v>=1e6?dec(v/1e6)+"M":v>=1e3?dec(v/1e3).replace(",0","")+"B":Math.round(v));
+  x.textAlign="right";
+  for(let i=0;i<=2;i++){const y=B-(B-T)*i/2;x.strokeStyle="rgba(160,200,230,.14)";x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.fillText(sh(mx*i/2),L-8,y)}
+  x.textAlign="left";x.fillText("$ / sn",L,8);
+  x.textAlign="center";for(const s of [0,5,10])x.fillText(s+"s",clamp(L+(R-L)*s/10,L+6,R-10),H-8);
+  if(pts.length<2)return;
+  const X=i=>L+(R-L)*(i+1)/100,Y=v=>B-(B-T)*v/mx;
+  x.beginPath();pts.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));
+  x.save();x.strokeStyle="#ffc857";x.lineWidth=2.5;x.lineJoin="round";x.shadowColor="rgba(255,200,87,.7)";x.shadowBlur=10;x.stroke();x.restore();
+  const n=pts.length-1;x.lineTo(X(n),B);x.lineTo(X(0),B);x.closePath();const g=x.createLinearGradient(0,T,0,B);g.addColorStop(0,"rgba(255,200,87,.32)");g.addColorStop(1,"rgba(255,200,87,0)");x.fillStyle=g;x.fill();
+  x.fillStyle="#fff";x.beginPath();x.arc(X(n),Y(pts[n]),4,0,7);x.fill();
+}
+function endSale(){
+  phase="done";S.pending=0;S.money=Math.round(S.money);S.total=Math.round(S.total);P.rec.m=Math.round(P.earn);
+  const best=S.games.length>1&&S.games.slice(1).every(g=>g.m<P.rec.m);
+  SFX.coin();if(best)toast("🥇 Yeni gelir rekorun: "+usd(P.earn));if(P.earn>=1e5)unlock("rich");save();
+  $("sT").textContent="Bitti";
+  $("sAct").innerHTML=`<button class="btn" data-act="new">🚀 Yeni Proje Başlat</button><button class="btn ghost" data-act="market">🛒 Kazancı markette harca</button>`;
+}
+
+/* ================= MARKET + ARŞİV ================= */
+function renderMarket(){
+  $("market").innerHTML=`<h2>Yükseltmeler</h2><div class="shop">${Object.entries(UPS).map(([k,u])=>{const l=S.up[k],mx=l>=5;
+  return `<div class="glass up"><div class="h"><span>${u.i}</span><div><h3>${u.n}</h3><p class="small mono pos">${mx?u.now(l):u.nx(l)}</p></div></div><p class="small mute">${u.d}</p>
+  <div class="pips" role="img" aria-label="Seviye ${l} / 5">${[0,1,2,3,4].map(i=>`<i class="${i<l?"f":""}"></i>`).join("")}</div>
+  ${mx?`<button class="btn" disabled>En üst seviye</button>`:`<button class="btn" data-act="buy" data-id="${k}" ${S.money<u.c[l]?"disabled":""}>${usd(u.c[l])} · Satın al</button>`}</div>`}).join("")}</div>`;
+}
+function buy(k){
+  const u=UPS[k],l=S.up[k];if(l>=5||S.money<u.c[l])return SFX.no();
+  S.money-=u.c[l];S.up[k]++;SFX.good();toast(`${u.i} ${u.n}: seviye ${S.up[k]}`);if(k==="ai"&&S.up.ai===5)unlock("agi");
+  save();hudKey="";renderMarket();
+}
+function renderArchive(){
+  const T=Object.keys(THEMES),n=Object.keys(S.found).length;
+  $("archive").innerHTML=`<h2>Uyum haritası <span class="mute mono">${n}/25</span></h2>
+  <div class="glass scroll"><table><tr><td style="background:none"></td>${T.map(t=>`<th scope="col"><span>${THEMES[t].i}</span>${THEMES[t].n}</th>`).join("")}</tr>
+  ${Object.keys(GENRES).map(g=>`<tr><th scope="row"><span>${GENRES[g].i}</span>${GENRES[g].n}</th>${T.map(t=>{const f=FITS[FIT[g][t]];return S.found[g+t]?`<td title="${f[1]}" aria-label="${f[1]}">${f[0]}</td>`:`<td class="mute" aria-label="Keşfedilmedi">?</td>`}).join("")}</tr>`).join("")}</table>
+  <p class="small mute" style="text-align:center;margin-top:6px">🔥 Efsane · 👌 İdare eder · 🧊 Uyumsuz</p></div>
+  <h2 class="sec">Başarımlar <span class="mute mono">${Object.keys(S.ach).length}/${Object.keys(ACH).length}</span></h2>
+  <div class="ach">${Object.entries(ACH).map(([k,a])=>`<div class="glass ${S.ach[k]?"":"no"}"><span>${a[0]}</span><b>${a[1]}</b><small>${a[2]}</small></div>`).join("")}</div>
+  <h2 class="sec">Yayınlanan oyunlar</h2><div class="glass">${S.games.length?S.games.map(gameRow).join(""):`<p class="row mute">Henüz oyun yok. İlk oyununu Stüdyo sekmesinden çıkar.</p>`}</div>`;
+}
+function help(){
+  openDlg(`<h2>Nasıl oynanır?</h2><ul><li><b>Üret:</b> Tür, tema ve 3 kart seç. Türle ✨ sinerjisi olan kartlar puanı artırır.</li>
+  <li><b>Keşfet:</b> Bazı tür-tema ikilileri 🔥 efsane, bazıları 🧊 uyumsuz. Sonuçlar Arşiv'e işlenir.</li>
+  <li><b>Bug riski:</b> %30'dan başlar. Kartlar ve AI modelin değiştirir.</li>
+  <li><b>Trend:</b> Yakalarsan satışlar %40 artar.</li><li><b>Kazan:</b> Satış puana, hype'a ve takipçine bağlı. 10 saniye boyunca Paylaş'a bas!</li>
+  <li><b>Seviye:</b> Yeni kart açar ama eleştirmenlerin beklentisi de yükselir. 4'ün altı puan seviye düşürür.</li></ul>
+  <div class="gap"><button class="btn" data-act="close">Anladım</button><button class="btn ghost" data-act="askreset">🗑️ Kaydı sıfırla</button></div>`);
+}
+
+/* ================= OLAYLAR ================= */
+const ACT={
+  sound(){S.sound=!S.sound;hudKey="";if(S.sound)SFX.sel();save()}, help(){SFX.click();help()}, close(){$("dlg").close();SFX.click()},
+  askreset(){openDlg(`<h2>Kayıt silinsin mi?</h2><p>Para, seviye, yükseltmeler ve oyun arşivi kalıcı olarak silinir.</p><div class="gap"><button class="btn hot" data-act="reset">Evet, sil</button><button class="btn ghost" data-act="close">Vazgeç</button></div>`)},
+  reset(){clearInterval(prodTimer);clearInterval(saleTimer);const snd=S.sound;S=fresh();S.sound=snd;S.seen=true;newTrend();deal();disp.m=null;save();$("dlg").close();home();setTab("studio");toast("Yeni bir garaj, yeni bir başlangıç.")},
+  coffee(){const c=coffeeCost();if(S.money<c||S.energy>=maxE()-1)return SFX.no();S.money-=c;S.energy=Math.min(maxE(),S.energy+40);SFX.coffee();save()},
+  new(){SFX.sel();setup()}, home(){SFX.click();home()}, market(){SFX.click();setTab("market")},
+  pick(d){P[d.k]=d.id;if(!P.custom)P.name=makeName();SFX.sel();renderSetup()},
+  card(d){const i=P.c.indexOf(d.id);if(i>=0)P.c.splice(i,1);else if(P.c.length<3)P.c.push(d.id);SFX.sel();renderSetup()},
+  dice(){P.custom=false;P.name=makeName();$("gname").value=P.name;SFX.click()},
+  reroll(){if(S.energy<4)return SFX.no();S.energy-=4;deal();P.c=[];SFX.sel();save();renderSetup()},
+  gen:produce, boost, fix(){resolveBug(true)}, feature(){resolveBug(false)}, sell, share, buy(d){buy(d.id)}};
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-tab]");if(t){SFX.click();return setTab(t.dataset.tab)}
+  const a=e.target.closest("[data-act]");if(a&&!a.disabled)ACT[a.dataset.act](a.dataset);
+});
+document.addEventListener("input",e=>{if(e.target.id==="gname"){P.name=e.target.value;P.custom=!!P.name.trim()}});
+addEventListener("resize",()=>{if(phase==="sale"||phase==="done")drawChart()});
+addEventListener("pagehide",save);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});
+
+/* ================= BAŞLAT ================= */
+load();home();setTab("studio");
+let lastT=Date.now();
+setInterval(()=>{const n=Date.now();S.energy=clamp(S.energy+Math.max(0,n-lastT)/1000*regen(),0,maxE());lastT=n;hud()},60);
+setInterval(save,5000);
+if(!S.seen){S.seen=true;help();save()}
+</script>
+</body>
+</html>
