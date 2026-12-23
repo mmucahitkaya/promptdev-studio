@@ -146,6 +146,41 @@ section>h2,.sec{font-size:18px;margin:24px 0 10px}
 .prog p{display:flex;justify-content:space-between;margin-bottom:8px;font-size:14px}
 .prog .bar{height:12px}.prog .bar i{background:repeating-linear-gradient(115deg,var(--mint) 0 12px,#22c79b 12px 24px);background-size:200% 100%;transition:none}
 
+/* geliştirme süreci */
+.dev{padding:14px 16px}
+.dev .hd{display:flex;align-items:baseline;gap:10px}
+.dev .hd h2{font-size:22px;font-family:var(--mono);white-space:nowrap}.dev .hd span{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dev .tl{display:grid;grid-template-columns:20fr 25fr 30fr 25fr;gap:4px;margin:10px 0 12px;font-size:12px;color:var(--mute)}
+.dev .tl i{display:block;height:7px;border-radius:7px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:4px}
+.dev .tl i b{display:block;height:100%;width:0;background:var(--mint)}
+.dev .tl .cur{color:var(--mint);font-weight:650}
+.ctl{display:flex;gap:6px;flex-wrap:wrap}
+.ctl button{min-height:44px;min-width:44px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--glass2);font-size:14px;font-weight:600}
+.ctl .grow{flex:1;white-space:nowrap}
+.scene{position:relative;display:flex;align-items:flex-end;justify-content:space-around;height:104px;padding:0 10px 14px;margin-top:10px;overflow:hidden;background:linear-gradient(180deg,rgba(100,184,255,.13),rgba(255,92,147,.1) 80%,rgba(5,8,15,.75) 80%)}
+.scene div{position:relative;text-align:center;font-size:32px;line-height:1.1}
+.scene div>span{display:inline-block;animation:bob 2.6s ease-in-out infinite}
+.scene div:nth-child(2n)>span{animation-delay:-1.1s}
+.scene small{display:block;font-size:12px;color:var(--mute);line-height:1.3}
+.scene em{position:absolute;top:-16px;right:-12px;font-size:18px;font-style:normal}
+.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:12px 16px;margin-top:10px}
+.meters small{display:block;font-size:12px;color:var(--mute);white-space:nowrap}.meters b{font:700 17px var(--mono)}
+.focus{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.focus button{min-height:58px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:13px;font-weight:600}
+.focus span{display:block;font-size:19px;line-height:1.25}
+.log{list-style:none;padding:4px 16px}
+.log li{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.log li:last-child{border:0}.log li>span{font:13px/1.7 var(--mono);color:var(--mute)}
+.log .big{font-weight:600}.log .amb{color:var(--mute)}
+.eff{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;font-weight:600;margin-top:3px}
+.term.mini .code{height:118px}.term.mini{margin-top:10px}
+.dhead{display:flex;justify-content:space-between;font:13px var(--mono);color:var(--sky);margin-bottom:12px}
+.opt{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:center;width:100%;min-height:54px;text-align:left;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--glass2);font-weight:600;font-size:15px;line-height:1.35}
+.opt:hover{border-color:var(--sky)}.opt:active{transform:scale(.98)}.opt:disabled{opacity:.5}
+.opt i{font:14px var(--mono);color:var(--mute)}.opt small{display:block;font-weight:500;color:var(--amber);font-size:13px}
+.lnk{min-height:44px;width:100%;color:var(--mute);font-size:14px}
+details.glass{padding:4px 16px;margin-top:12px}details summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+
 /* inceleme */
 .rev{padding:16px;margin-top:10px;display:flex;gap:14px;opacity:0;transform:translateY(14px);transition:.4s}
 .rev.in{opacity:1;transform:none}
@@ -302,6 +337,142 @@ const HINTS=[
   {n:"Para odaklı",p:"Çok para kazandır.",x:/para kazan|gelir|kârlı/,r:15,q:-4,rv:"Ana menüde bile bir kasa var."},
   {n:"Nazik",p:"Lütfen.",x:/lütfen|rica|teşekkür/,q:2,e:1,rv:"Kaynak kodunda \"rica ederim\" yazıyordu."},
   {n:"Belirsiz övgü",x:/mükemmel|en iyi|efsane|harika|süper/,h:4,b:5}];
+/* ---------- KARARLAR ----------
+ s: aşama (0 Konsept, 1 Prototip, 2 Üretim, 3 Lansman), if: koşul, o: seçenekler
+ seçenek: t metin, fx etki, say günlük satırı, k karakter, rv eleştiri göndermesi,
+ r: şansa bağlı sonuçlar [olasılık, satır, etki], later: haftalar sonra gelen sonuç
+ etki: q kalite, h hype, b hata, m moral, c para (stüdyo ölçeğinde birim), f takipçi %, r gelir %, d süre */
+const DECS=[
+ {id:"vizyon",s:0,i:"🧭",t:"İlk toplantı",p:"Beyaz tahta boş, kahveler sıcak. Ekip {o} için bir yön bekliyor.",o:[
+  {t:"Tek bir mekaniği kusursuz yapalım",k:"craft",fx:{q:5,h:-2},say:"Tahtaya tek cümle yazdınız. Herkes ne yapacağını biliyor."},
+  {t:"Herkes fikrini söylesin",k:"people",fx:{m:8,b:3},say:"Üç saatte 46 fikir çıktı. 44'ü ejderhalıydı."},
+  {t:"Çok satan oyunlara bakalım",k:"biz",fx:{r:8,q:-3},say:"Çok satanlar listesi duvara asıldı. Ruhunuz biraz soldu."},
+  {t:"Hiç yapılmamış bir şey deneyelim",k:"bold",r:[[.5,"Çılgın fikir tuttu, ekip gece uyuyamadı.",{q:8,h:6}],[.5,"Hiç yapılmamasının bir sebebi varmış.",{q:-3,b:8}]]}]},
+ {id:"fragman0",s:0,i:"🎬",t:"Oyun yok, fragman var mı?",p:"Bora sahte bir fragman hazırlayabileceğini söylüyor. Oyunda henüz bir küp var.",o:[
+  {t:"Fragmanı yayınla, sonra yetişiriz",k:"bold",fx:{h:16},say:"Fragman patladı. Herkes küpün nerede olduğunu soruyor.",later:{w:6,p:.6,t:"Oyuncular fragmandaki sahnenin oyunda olmadığını fark etti.",fx:{h:-12,f:-3}}},
+  {t:"Sadece küpü gösterelim, dürüst olalım",k:"craft",fx:{h:5,m:3},say:"\"Dürüst küp\" küçük ama sadık bir kitle buldu."},
+  {t:"Hazır olana kadar sessiz kalalım",k:"craft",fx:{q:3,h:-4},say:"Sessizlik. Sadece klavye sesleri."}]},
+ {id:"yatirim",s:0,i:"🎩",t:"Kapıda bir yatırımcı",p:"Takım elbiseli biri para uzatıyor. Tek şartı var: \"Oyunda kripto olsun.\"",o:[
+  {t:"Parayı al, kriptoyu ekle",k:"biz",fx:{c:4,q:-5,h:-6},say:"Oyuna KediCoin eklendi. Kimse mutlu değil, kasa mutlu.",rv:"Envanterimde neden KediCoin var?"},
+  {t:"Parayı al, kriptoyu 'unut'",k:"bold",fx:{c:4},say:"Yatırımcıya \"yol haritasında\" dediniz.",later:{w:7,p:.5,t:"Yatırımcı kriptoyu sordu. Paranın bir kısmı geri gitti.",fx:{c:-3,m:-5}}},
+  {t:"Teşekkür et, kapıyı kapat",k:"craft",fx:{m:7},say:"Ekip ayağa kalkıp alkışladı. Kasa alkışlamadı."}]},
+ {id:"stajyer",s:0,i:"🐣",t:"Yeni stajyer",p:"Can bugün başladı. Gözleri parlıyor, üretim sunucusunun şifresini soruyor.",o:[
+  {t:"Ona gerçek bir görev ver",k:"people",r:[[.65,"Can, kimsenin çözemediği hatayı ilk gün çözdü.",{q:6,m:5}],[.35,"Can ana dalı sildi. Yedek varmış, neyse ki.",{b:9,m:2}]]},
+  {t:"Test yaptır, zararsız olur",k:"craft",fx:{b:-7},say:"Can 212 hata buldu. Birini kendisi yapmıştı."},
+  {t:"Kahve makinesinin başına koy",k:"biz",fx:{m:-5,d:4},say:"Kahve hiç bu kadar iyi olmamıştı. Can hiç bu kadar üzgün."}]},
+ {id:"ekipai",s:0,i:"🤖",t:"AI bir fikir önerdi",p:"Modeliniz kendi kendine 40 sayfalık tasarım belgesi yazmış. 12. sayfada balık tutma var.",o:[
+  {t:"Belgeye harfiyen uy",k:"bold",fx:{q:4,b:7,h:4},say:"Balık tutma ana mekanik oldu. Balıklar oyuncuyu tutuyor.",rv:"Balık tutma mini oyunu ana oyundan iyi. Zaten ana oyun o."},
+  {t:"İyi kısımları ayıkla",k:"craft",fx:{q:5,d:-4},say:"40 sayfadan 3 sayfa kaldı. Üçü de altın."},
+  {t:"Belgeyi çöpe at, insan yapsın",k:"people",fx:{m:6,q:1},say:"Ekip kalemi eline aldı. AI alındı mı, belli değil."}]},
+ {id:"ofis",s:0,i:"🐈",t:"Ofise kedi girdi",p:"Bir sokak kedisi klavyenin üstüne yattı ve kalkmıyor.",o:[
+  {t:"Artık ofis kedisi",k:"people",fx:{m:10,b:2},say:"Adını Commit koydunuz. Haftada üç kez kod yazıyor.",later:{w:5,p:.5,t:"Commit'in klavyede yazdığı satır bir hatayı düzeltti. Kimse açıklayamıyor.",fx:{b:-6}}},
+  {t:"Oyuna karakter olarak ekle",k:"bold",fx:{h:8,q:1},say:"Kedi tarandı, animasyonlandı ve telif istedi.",rv:"Gizli kedi karakter 10/10. Gerisi de var."},
+  {t:"Nazikçe dışarı çıkar",k:"craft",fx:{q:2,m:-6},say:"Kedi gitti. Ofis bir süre çok sessizdi."}]},
+ {id:"tuslar",s:1,i:"🕹️",t:"İlk oynanabilir sürüm",p:"Prototip çalışıyor ama zıplama hissi, ıslak bir çorap gibi.",o:[
+  {t:"Hissi düzeltmek için iki gün ayır",k:"craft",fx:{q:7,d:-6},say:"Zıplama artık tereyağı gibi. Takvim biraz kaydı."},
+  {t:"\"Gerçekçi\" diye pazarla",k:"biz",fx:{h:5,q:-4},say:"\"Yerçekimini hisset\" sloganı bulundu."},
+  {t:"AI'a düzelttir",k:"bold",r:[[.55,"AI 4 dakikada çözdü. Biraz ürkütücüydü.",{q:6}],[.45,"Artık zıplayınca menü açılıyor.",{b:9}]]}]},
+ {id:"playtest",s:1,i:"👵",t:"İlk oyun testi",p:"Bora'nın anneannesi oyunu denedi. \"Oğlum bu niye böyle?\" dedi.",o:[
+  {t:"Anneannenin tüm notlarını uygula",k:"people",fx:{q:5,m:3,d:-3},say:"Yazılar büyüdü, dizler korundu, oyun güzelleşti."},
+  {t:"Hedef kitlemiz o değil",k:"bold",fx:{h:3,m:-3},say:"Anneanne bir oyun forumuna üye oldu.",later:{w:7,p:.5,t:"Anneannenin eleştiri videosu 2 milyon izlendi.",fx:{h:14,q:-2}}},
+  {t:"Anneanneyi test ekibine al",k:"people",fx:{b:-8,c:-1},say:"Günde 30 hata buluyor, börek de getiriyor."}]},
+ {id:"kapsam",s:1,i:"🎒",t:"Bir özellik daha?",p:"Mira \"küçücük\" bir özellik öneriyor: dinamik hava durumu, ekonomi ve evlilik sistemi.",o:[
+  {t:"Hepsi olsun!",k:"bold",fx:{q:6,h:8,b:12,m:-4},say:"Yapılacaklar listesi kaydırma çubuğu kazandı.",rv:"Bir yağmur bulutuyla evlendim, mutluyuz."},
+  {t:"Yalnızca hava durumu",k:"craft",fx:{q:4,b:3},say:"Artık yağmur yağıyor. İçeride de, ama yağıyor."},
+  {t:"Hayır. Kapsam kilitli",k:"biz",fx:{b:-5,m:-3,d:5},say:"\"Kapsam kilitli\" yazısı kapıya asıldı."}]},
+ {id:"motor",s:1,i:"⚙️",t:"Motor güncellemesi",p:"Oyun motorunun yeni sürümü çıktı. Notlarda \"büyük iyileştirmeler\" yazıyor. Kimse inanmıyor.",o:[
+  {t:"Hemen güncelle",k:"bold",r:[[.45,"Her şey iki kat hızlandı. Şampanya açıldı.",{q:8,b:-4}],[.55,"Artık her şey mor. HER ŞEY.",{b:12,m:-4}]]},
+  {t:"Önce kopyada dene",k:"craft",fx:{q:4,d:-4},say:"Sıkıcı, doğru ve başarılı bir hafta."},
+  {t:"Çalışıyorsa dokunma",k:"biz",fx:{b:-3},say:"Bilgece bir sessizlik çöktü."}]},
+ {id:"kavga",s:1,i:"🥊",t:"Ada ile Bora tartışıyor",p:"Konu: düğmeler yuvarlak mı olsun, kare mi? Üç gündür konuşmuyorlar.",o:[
+  {t:"Ada haklı: kare",k:"craft",fx:{q:3,m:-3},say:"Kareler kazandı. Bora çizimlerine küçük daireler gizliyor."},
+  {t:"Bora haklı: yuvarlak",k:"craft",fx:{q:3,m:-3},say:"Yuvarlaklar kazandı. Ada kodda \"yuvarlak_mecbur\" değişkeni açtı."},
+  {t:"İkisini yemeğe çıkar",k:"people",fx:{m:10,c:-1,d:-2},say:"Tatlıda barıştılar. Düğmeler yuvarlatılmış kare oldu.",rv:"Düğmelerdeki uyum gözlerimi yaşarttı."},
+  {t:"Yazı tura at",k:"bold",fx:{m:2,h:2},say:"Para dik geldi. Bunu işaret saydınız."}]},
+ {id:"klon",s:1,i:"👯",t:"Rakip aynısını duyurdu",p:"Büyük bir stüdyo neredeyse aynı oyunu duyurdu. Fragmanları daha parlak.",o:[
+  {t:"Hızlan, önce biz çıkalım",k:"biz",fx:{d:10,b:9,m:-6,h:4},say:"Tahtadaki takvimden iki hafta silindi."},
+  {t:"Farklılaş: tuhaf bir şey ekle",k:"bold",fx:{q:5,h:5,b:4},say:"Artık oyunda konuşan bir lahana var. Rakipte yok.",rv:"Konuşan lahana için geldim, hikâyesi için kaldım."},
+  {t:"Onlarla dalga geçen bir gönderi at",k:"bold",r:[[.6,"Gönderi viral oldu, rakip bile beğendi.",{h:16,f:2}],[.4,"Avukatları da beğendi. Mektup geldi.",{c:-2,h:3}]]},
+  {t:"Kendi işimize bakalım",k:"craft",fx:{q:4,m:3},say:"Kulaklıklar takıldı. Kod aktı."}]},
+ {id:"mesai",s:2,i:"🌙",t:"Yetişmiyor",p:"Takvim kırmızıya döndü. Saat 23.40, ışıkların hepsi açık.",o:[
+  {t:"Herkes hafta sonu geliyor",k:"biz",fx:{q:6,m:-16,d:6},say:"Pizza kutuları kule oldu. Kimse gülmüyor.",later:{w:3,p:.6,t:"Ada iki gün rapor aldı. \"Ekran bulanık\" demiş.",fx:{q:-4,m:-6,b:5}}},
+  {t:"Lansmanı biraz ertele",k:"people",fx:{m:8,q:3,h:-5,d:-8},say:"Erteleme duyuruldu. Yorumların yarısı kalp, yarısı mezar taşı."},
+  {t:"İçeriğin üçte birini kes",k:"craft",fx:{q:-2,b:-8,m:4},say:"Üç bölüm gitti. Kalanlar daha iyi nefes alıyor."},
+  {t:"Ben kalırım, siz gidin",k:"people",fx:{q:3,m:6,b:4},say:"Sabah sizi klavyede uyurken buldular. Yüzünüzde QWERTY izi."}]},
+ {id:"sizinti",s:2,i:"💧",t:"Oyun sızdı!",p:"Bitmemiş sürüm forumda dolaşıyor. Karakterlerin yarısının yüzü yok.",o:[
+  {t:"Sahiplen: \"Erken bakış\" de",k:"bold",fx:{h:12,b:3},say:"Yüzsüz karakterler bir anda moda oldu."},
+  {t:"Her yerden kaldırt",k:"biz",fx:{c:-2,h:-4},say:"Kaldırılan her kopya yerine iki tane çıktı."},
+  {t:"Forumdaki geri bildirimleri oku",k:"craft",fx:{q:6,m:-2},say:"Yorumların arasında üç tane çok iyi fikir vardı."}]},
+ {id:"unlu",s:2,i:"🎤",t:"Ünlü seslendirme",p:"Bir dizi yıldızı boss'u seslendirmek istiyor. Ücreti, stüdyonun kirası kadar.",o:[
+  {t:"Anlaş",k:"biz",fx:{c:-4,h:20,q:2},say:"Boss artık çok karizmatik. Repliklerin yarısı doğaçlama.",rv:"Boss'u yenmek istemedim, sesi çok güzeldi."},
+  {t:"Kapıcı Rıza Abi seslendirsin",k:"people",r:[[.6,"Rıza Abi tek seferde kaydetti. Tüyler diken diken.",{q:6,h:6,m:5}],[.4,"Boss her sahnede aidat soruyor.",{q:-2,h:7,m:4}]],rv:"Son boss benden aidat istedi. Ödedim."},
+  {t:"AI sesi kullan",k:"bold",fx:{q:-2,b:3,h:-3,d:3},say:"Boss \"yıldız işareti kıkırdar yıldız işareti\" dedi."}]},
+ {id:"sunucu",s:2,i:"🔥",t:"Sunucudan duman çıkıyor",p:"Mecazi değil. Gerçekten çıkıyor.",o:[
+  {t:"Yeni donanım al",k:"craft",fx:{c:-3,b:-8},say:"Yeni kutular geldi. Kedi kutulara yerleşti."},
+  {t:"Vantilatör tut, devam",k:"bold",r:[[.55,"Vantilatör dayandı. Ona isim verdiniz: Kemal.",{m:4}],[.45,"Bir haftalık iş buharlaştı. Kelimenin tam anlamıyla.",{q:-5,m:-6,d:-6}]]},
+  {t:"Yedekten dön",k:"biz",fx:{d:-4,b:-3},say:"Yedek varmış! Ekip birbirine sarıldı."}]},
+ {id:"zam",s:2,i:"💬",t:"Mira konuşmak istiyor",p:"Kapıyı kapattı. Başka bir stüdyodan teklif almış.",o:[
+  {t:"Zam yap",k:"people",fx:{c:-3,m:12},say:"Mira kaldı. Ofise bitki de aldı."},
+  {t:"Ona kendi bölümünü tasarlat",k:"people",fx:{q:6,m:7,b:4},say:"Mira'nın bölümü oyunun en iyi yeri oldu.",rv:"Dördüncü bölümü kim yaptıysa zam alsın."},
+  {t:"Yolu açık olsun",k:"biz",fx:{m:-14,q:-4,c:1},say:"Mira kupasını alıp gitti. Kupa ofisin en iyi kupasıydı."}]},
+ {id:"yayinci",s:2,i:"📺",t:"Yayıncı erken sürüm istiyor",p:"900 bin takipçili bir yayıncı oyunu bu akşam açmak istiyor. Oyun dün akşam açılmıyordu.",o:[
+  {t:"Gönder gitsin",k:"bold",r:[[.5,"Üç saat oynadı, sohbet yıkıldı.",{h:20,f:4}],[.5,"Oyun 11 kez çöktü. Klipler çok komik ama size değil.",{h:8,q:-2,f:-2,m:-6}]]},
+  {t:"Hazır olunca ilk ona vereceğiz de",k:"craft",fx:{h:6,q:2},say:"Yayıncı bekliyor. Her gün mesaj atıyor."},
+  {t:"Para iste",k:"biz",fx:{c:2,h:-6},say:"Ödedi. Yayında bunu uzun uzun anlattı."}]},
+ {id:"mtxson",s:2,i:"💳",t:"Kasa için bir fikir",p:"Muhasebe programınız yanıp sönüyor: \"Zırhı satsanıza.\"",o:[
+  {t:"Yalnızca görsel eşya satalım",k:"biz",fx:{r:10,h:-2},say:"Şapka dükkânı açıldı. Şapkalar şaşırtıcı derecede iyi."},
+  {t:"Her şeyi satalım",k:"biz",fx:{r:28,q:-7,h:-8,m:-6},say:"Nefes alma paketi 1,99 dolar.",rv:"Kapıyı açmak için paket aldım, kapı kiralıkmış."},
+  {t:"Oyunun parası bir kere ödenir",k:"craft",fx:{h:7,m:6},say:"Bu cümle ekran görüntüsü olup her yerde paylaşıldı."}]},
+ {id:"yama",s:3,i:"📀",t:"Lansmana bir gün var",p:"Ada fısıldıyor: \"Bir hata daha buldum. Büyük.\"",o:[
+  {t:"Sabaha kadar düzelt",k:"craft",fx:{b:-14,m:-9},say:"Güneş doğarken son hata kapandı. Yenisi açılmadan kaçtınız."},
+  {t:"İlk gün yaması hazırla",k:"biz",fx:{b:-5,h:-3},say:"Oyun 3 GB, yama 41 GB."},
+  {t:"Kimse fark etmez",k:"bold",r:[[.4,"Kimse fark etmedi. Bunu bir daha konuşmayacaksınız.",{m:3}],[.6,"Herkes fark etti. İlk dakikada.",{b:14,h:-5}]]}]},
+ {id:"kapak",s:3,i:"🖼️",t:"Kapak görseli",p:"Mağaza sayfası için tek görsel hakkınız var.",o:[
+  {t:"Bora'nın el çizimi",k:"craft",fx:{q:3,h:4,m:5},say:"Bora kapağın altına minik bir imza sakladı."},
+  {t:"Patlama, daha çok patlama",k:"biz",fx:{h:11,q:-1},say:"Kapakta yedi patlama var. Oyunda bir."},
+  {t:"Kedi koy",k:"bold",fx:{h:9,m:4},say:"Tıklanma oranı ikiye katlandı. Kedi her zaman çalışır.",rv:"Kapaktaki kediyi oyunda aradım. Hâlâ arıyorum."}]},
+ {id:"fiyat",s:3,i:"🏷️",t:"Fiyat etiketi",p:"Herkesin bir fikri var. Kimsenin verisi yok.",o:[
+  {t:"Ucuz olsun, herkes oynasın",k:"people",fx:{r:-10,h:12,f:3},say:"Yorumlar: \"Bu fiyata mı? Bir bit yeniği var.\""},
+  {t:"Standart fiyat",k:"craft",fx:{q:1},say:"Kimse kızmadı, kimse sevinmedi. Mükemmel denge."},
+  {t:"Pahalı ve \"Deluxe\"",k:"biz",fx:{r:20,h:-10},say:"Deluxe sürümün farkı: menüde yıldız var.",rv:"Deluxe sürümü aldım. Yıldız güzelmiş."}]},
+ {id:"dergi",s:3,i:"🗞️",t:"Bir dergi arıyor",p:"\"İlk inceleme bizde çıksın, kapak yaparız.\" Karşılığında eleştirmene hediye bekliyorlar.",o:[
+  {t:"Kibarca reddet",k:"craft",fx:{m:5,q:2},say:"Telefon kapandı. Vicdan açık."},
+  {t:"Hediye sepeti yolla",k:"biz",r:[[.55,"Peynirler beğenildi. Kapaktasınız.",{h:14,c:-1}],[.45,"Sepetin fotoğrafı sızdı. Peynir skandalı.",{h:-12,f:-3,c:-1}]]},
+  {t:"Teklifi herkese açıkla",k:"bold",fx:{h:9,f:2,m:3},say:"Paylaşım gündem oldu. Dergi yoğurt haberi yapıyor artık."}]},
+ {id:"parti",s:3,i:"🎉",t:"Lansman partisi?",p:"Oyun neredeyse bitti. Ekip göz ucuyla size bakıyor.",o:[
+  {t:"Büyük parti ver",k:"people",fx:{c:-3,m:16,h:4},say:"Karaoke sabaha kadar sürdü. Sunucu dahil herkes dans etti."},
+  {t:"Ofiste pasta yeter",k:"people",fx:{m:7},say:"Pastanın üstünde \"404 mum bulunamadı\" yazıyordu."},
+  {t:"Önce satışları görelim",k:"biz",fx:{m:-8,b:-3},say:"Pasta fişi iptal edildi. Herkes sessizce test yaptı."}]},
+ {id:"sonfikir",s:3,i:"💡",t:"Gece 3'te aklınıza geldi",p:"Oyunu bambaşka bir seviyeye taşıyacak son dakika fikri. Ya da uykusuzluk.",o:[
+  {t:"Kimseye sormadan ekle",k:"bold",r:[[.45,"Dâhice. Herkes bunu konuşacak.",{q:9,h:6}],[.55,"Uykusuzlukmuş.",{b:12,q:-3}]]},
+  {t:"Devam oyununa not al",k:"craft",fx:{m:3,b:-3},say:"Not defterine yazdınız. Sabah okuyamadınız."},
+  {t:"Ekibe oylat",k:"people",fx:{q:3,m:5,b:2},say:"Oylama 3'e 2 bitti. Kedi de oy kullandı."}]},
+ {id:"korkusansur",s:2,i:"🙈",t:"Fazla mı korkunç?",if:p=>p.g==="horror",p:"Test oyuncularından biri dolaba saklandı. Hâlâ orada.",o:[
+  {t:"Harika, daha da korkunç yap",k:"bold",fx:{q:6,h:9,b:3},say:"Dolaptaki oyuncu sayısı üçe çıktı.",rv:"Işıklar açık yazıyorum. Gündüz."},
+  {t:"Sarılma tuşu ekle",k:"people",fx:{h:7,m:6,q:1},say:"Canavara sarılınca o da rahatlıyor.",rv:"Canavara sarıldım. İkimizin de ihtiyacı varmış."},
+  {t:"Korku ayarı koy",k:"craft",fx:{q:5,d:-3},say:"Ayarlar: Hafif, Orta, Anneanne."}]},
+ {id:"brhile",s:2,i:"🎯",t:"Hileciler geldi bile",if:p=>p.g==="br",p:"Kapalı testte bir oyuncu 100 kişiyi 4 saniyede eledi. Oyunda silah yoktu.",o:[
+  {t:"Hile korumasına yatırım yap",k:"craft",fx:{c:-2,b:-9,q:3},say:"Hileciler artık yalnızca birbirleriyle eşleşiyor."},
+  {t:"Onu işe al",k:"bold",r:[[.6,"Güvenlik açığı kalmadı. Kendisi çok mutlu.",{b:-10,q:4}],[.4,"Artık ofiste de her oyunu kazanıyor.",{m:-6,b:-3}]]},
+  {t:"Hileciler için ayrı mod aç",k:"biz",fx:{h:12,b:5},say:"\"Kaos Modu\" en çok oynanan mod oldu."}]},
+ {id:"rpgson",s:2,i:"📚",t:"Hikâyenin sonu",if:p=>p.g==="rpg",p:"Yazar ana karakteri öldürmek istiyor. Pazarlama devam oyunu istiyor.",o:[
+  {t:"Karakter ölsün",k:"craft",fx:{q:7,h:3,m:-2},say:"Ofiste mendil kalmadı.",rv:"Sonunda ağladım. Klavyem kısa devre yaptı."},
+  {t:"\"Öldü mü?\" diye bitir",k:"biz",fx:{r:8,q:1,h:4},say:"Ekran karardı, bir göz açıldı. Muhasebe alkışladı."},
+  {t:"Sonu AI yazsın",k:"bold",r:[[.4,"AI herkesi ağlattı. Kendisi de ağladığını iddia ediyor.",{q:9}],[.6,"Herkes uyandı: rüyaymış.",{q:-5,h:4}]]}]},
+ {id:"kedifizik",s:1,i:"🧶",t:"Kedi fiziği sorunu",if:p=>p.t==="cat",p:"Kediler sıvı gibi davranıyor. Teknik olarak doğru, ama işlemci ağlıyor.",o:[
+  {t:"Sıvı kedi kalsın",k:"bold",fx:{q:4,h:12,b:8},say:"Sıvı kedi klipleri her yerde.",rv:"Kedi bardağa doldu. Yılın sahnesi."},
+  {t:"Katı kediye geç",k:"craft",fx:{b:-7,q:1,h:-3},say:"Kediler artık katı. Biraz da kırgın."},
+  {t:"Gerçek kediyle hareket yakalama",k:"people",fx:{q:5,m:7,c:-1},say:"Kedi sensörleri yedi. Veri yine de mükemmel."}]},
+ {id:"moral",s:2,i:"🫠",t:"Ekip tükenmiş görünüyor",if:()=>S.moral<38,p:"Bora ekran koruyucusunu izliyor. Yirmi dakikadır.",o:[
+  {t:"Herkese üç gün izin",k:"people",fx:{m:22,d:-8},say:"Ofis boşaldı. Dönenler güneş görmüştü."},
+  {t:"Motivasyon konuşması yap",k:"biz",r:[[.35,"Konuşma işe yaradı. Müzik bile vardı.",{m:12}],[.65,"\"Biz bir aileyiz\" dediniz. Ada iç çekti.",{m:-6}]]},
+  {t:"Ofise dondurma makinesi al",k:"people",fx:{m:13,c:-2},say:"Dondurma makinesi ilk gün bozuldu. AI tamir etti."}]}];
+const TRAITS={craft:{i:"🔨",n:"Zanaatkâr",d:"Her oyunda kalite +4",q:4},bold:{i:"🎲",n:"Gözü kara",d:"Her oyunda hype +8",h:8},
+  people:{i:"🫂",n:"İnsancıl",d:"Her projeye +6 moralle başlar"},biz:{i:"💼",n:"Tüccar",d:"Her oyunda gelir +%8",r:8}};
+const STAGES=["Konsept","Prototip","Üretim","Lansman"],STAGE_AT=[0,20,45,75,100],WEEKS=12;
+const FOCUS={q:{i:"✨",n:"Kalite",fx:{q:.7,m:-1}},b:{i:"🐞",n:"Hata ayıkla",fx:{b:-1.6,m:-.4}},h:{i:"📣",n:"Tanıtım",fx:{h:1.3,m:-.4}},m:{i:"🛋️",n:"Dinlen",fx:{m:2.4}}};
+const TEAM=[["👩‍💻","Ada"],["🧑‍🎨","Bora"],["👩‍🎤","Mira"],["🤖","AI"]];
+const AMB=["Ada kulaklığını taktı. Bu, rahatsız etmeyin demek.","Bora aynı ağacı yedinci kez çizdi.","Mira bir kapı gıcırtısı kaydetmek için üç kapı denedi.","AI kendi yazdığı koda \"bunu kim yazdı\" yorumu bıraktı.","Toplantı bir e-posta olabilirdi. E-posta da olmayabilirdi.","Beyaz tahtadaki yazıyı kimse okuyamıyor, kimse de silmiyor.","Kahve bitti. Yarım saatlik sessiz panik.","Derleme sürerken sandalye yarışı yapıldı.","Birisi mikrodalgada balık ısıttı. Soruşturma sürüyor.","Bir hata düzeldi, yerine ikizi geldi.","Test cihazı bulundu. Koltuğun altındaymış.","AI bugün üç kez \"harika soru\" dedi.","Bir NPC'nin adı yanlışlıkla \"undefined\" kaldı. Beğenildi."];
 const BUYERS=["MegaTuş Games","Dev Pati Holding","Kova Sermaye","Sonsuz Piksel A.Ş.","Büyük Mavi Buton Ltd."];
 const BUGS=[
   {i:"🍞",t:"Yapay zekâ tüm düşmanları dev ekmeğe dönüştürdü!",w:"Dev ekmekler viral oldu, fırıncılar odası teşekkür plaketi yolladı.",l:"Oyuncular \"gluten zorbalığı\" diye linç kampanyası başlattı."},
@@ -330,12 +501,13 @@ const ACH={
   lynch:["🔥","Linç Kurbanı","Bug yüzünden linç ye"], ten:["🏭","Üretim Bandı","10 oyun yayınla"],
   rich:["🤑","Altı Hane","Tek oyundan $100.000 kazan"], fans:["📣","Fenomen","100.000 takipçiye ulaş"],
   scout:["🧭","Kâşif","25 tür-tema uyumunu keşfet"], exit:["🏝️","Exit!","Şirketini sat"], uni:["🦄","Tek Boynuz","5 milyon dolar üstüne exit yap"],
-  bust:["💸","Pahalı Ders","Bir kez iflas et"], agi:["🧠","Tekillik","AGI (beta) modelini satın al"]};
+  bust:["💸","Pahalı Ders","Bir kez iflas et"], dec:["🧭","Patron Sensin","50 karar ver"], happy:["🥰","Mutlu Ekip","Morali 95'e çıkar"],
+  agi:["🧠","Tekillik","AGI (beta) modelini satın al"]};
 
 /* ================= DURUM ================= */
 const KEY="promptdev-studio-v1";
 const fresh=()=>({money:1000,energy:100,fans:50,lvl:1,xp:0,up:{ai:0,coffee:0,bot:0,gpu:0},games:[],count:0,total:0,found:{},ach:{},
-  hand:[],trend:null,sound:true,pending:0,refund:0,due:0,debt:0,loaned:false,over:null,model:{v:"claude",t:"mid"},legacy:{stars:0,log:[]},seen:false,t:Date.now()});
+  hand:[],trend:null,sound:true,pending:0,refund:0,due:0,debt:0,loaned:false,over:null,model:{v:"claude",t:"mid"},legacy:{stars:0,log:[]},moral:60,trait:{craft:0,bold:0,people:0,biz:0},decs:0,recent:[],auto:false,speed:1,focus:"q",seen:false,t:Date.now()});
 let S=fresh(), P=null, phase="home", noSave=false;
 const $=id=>document.getElementById(id);
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
@@ -359,6 +531,8 @@ function load(){
     f.up={...fresh().up,...f.up};
     for(const k in f.up)f.up[k]=clamp(f.up[k]|0,0,5);
     f.lvl=clamp(f.lvl|0,1,100);
+    f.trait={...fresh().trait,...f.trait};if(!FOCUS[f.focus])f.focus="q";if(![1,2,4].includes(f.speed))f.speed=1;
+    if(!Array.isArray(f.recent))f.recent=[];f.moral=clamp(+f.moral||0,0,100);
     if(!BRANDS[f.model.v]||!TIERS[f.model.t])f.model=fresh().model;
     f.legacy={stars:f.legacy.stars|0,log:Array.isArray(f.legacy.log)?f.legacy.log:[]};
     if(!Array.isArray(f.games))f.games=[];
@@ -444,6 +618,8 @@ function home(){
     <button class="btn" data-act="new">🚀 Yeni Proje Başlat</button></div>
   <div class="glass trend"><span>${t.i}</span><div><b>Trend: ${t.n}</b><p class="small mute">Bu trendi yakalayan oyunlar %40 fazla satar. ${S.trend.left} oyun sonra değişir.</p></div></div>
   <h2 class="sec">Şirketin durumu</h2><div class="glass bill"><p><span>🧾 Sıradaki fatura <span class="mute small">(oyundan sonra)</span></span><b class="mono ${S.money<bill()?"neg":""}">${usd(bill())}</b></p>
+  <p style="font-weight:400"><span>❤️ Ekip morali</span><b class="mono ${S.moral<35?"neg":S.moral<60?"gold":"pos"}">${Math.round(S.moral)}/100</b></p>
+  <p style="font-weight:400"><span>${trait()?TRAITS[trait()].i+" Stüdyo karakteri: <b>"+TRAITS[trait()].n+"</b>":"🌱 Stüdyo karakteri"}</span><span class="small mute" style="text-align:right">${trait()?TRAITS[trait()].d:"Kararlarınla oluşur ("+S.decs+"/8)"}</span></p>
   ${S.debt?`<p><span>🏦 Kalan kredi borcu</span><b class="mono neg">${usd(S.debt)}</b></p>`:""}
   ${S.legacy.stars?`<p style="font-weight:400"><span>⭐ Yatırımcı yıldızı: ${S.legacy.stars}</span><b class="mono pos">+%${S.legacy.stars*5} gelir</b></p>`:""}</div>
   ${S.games.length?`<h2 class="sec">Son oyunların</h2><div class="glass">${S.games.slice(0,3).map(gameRow).join("")}</div>`:""}</div>`;
@@ -541,37 +717,106 @@ function codeLines(){
    ()=>`<span class="c">&gt; token: ${num(rnd(1e3,9e5))} · sıcaklık: ${dec(rnd(.1,1.9))}</span>`,
    ()=>`${k("try")} { ${f("yayınla")}() } ${k("catch")} { ${f("özellikDe")}() }`];
 }
+const trait=()=>S.decs<8?null:Object.keys(TRAITS).sort((a,b)=>S.trait[b]-S.trait[a])[0];
+const unit=()=>Math.max(40,Math.round(bill()*.28/10)*10); // kararlardaki para birimi şirketle büyür
+const week=()=>Math.min(WEEKS,Math.floor(P.prog/100*WEEKS)+1), stage=()=>P.prog>=75?3:P.prog>=45?2:P.prog>=20?1:0;
+function beginDev(){ // karar ve olay takvimi
+  const t=trait();P.dq=t?TRAITS[t].q||0:0;P.dr=t?TRAITS[t].r||0:0;P.hype+=t?TRAITS[t].h||0:0;if(t==="people")S.moral=Math.min(100,S.moral+6);
+  P.bugv=P.risk;P.bug=null;P.out=null;P.prog=0;P.wk=1;P.paused=false;P.hold=false;P.dec=null;P.logs=[];P.rvs=[];P.quit=false;
+  P.ev=[[6,14,0],[25,34,1],[36,42,1],[48,56,2],[64,72,2],[80,90,3]].filter((x,i)=>i!==2||Math.random()<.5).map(([a,b,s])=>({at:rnd(a,b),k:"dec",s}));
+  P.ev.push({at:rnd(58,62),k:"bug"});P.ev.sort((a,b)=>a.at-b.at)}
 function produce(){
   const c=cost(P);if(!P.g||!P.t||P.c.length<3||S.energy<c)return SFX.no();
   P.fx=analyze(P);P.model=mName();
   P.name=(P.name||"").trim()||makeName();P.risk=risk(P);P.hype=hype(P);
-  S.energy-=c;S.refund=c;save();phase="prod";SFX.good();
-  P.bugAt=Math.random()*100<P.risk?rnd(35,75):null;P.bug=null;P.out=null;P.prog=0;P.paused=false;
-  $("studio").innerHTML=`<div class="narrow"><div class="glass term" data-act="boost">
-   <header><i></i><i></i><i></i><span>${P.model} ${MODELS[S.up.ai]} ~ ${esc(P.name)}</span></header>
-   <div class="code" id="code" aria-hidden="true"></div>
-   <div class="prog"><p><span id="pStage"></span><b class="mono" id="pPct">%0</b></p><div class="bar"><i id="pBar"></i></div></div></div>
-   <p class="mute small" style="text-align:center;margin-top:12px">Terminale dokundukça AI daha hızlı yazar 👆</p></div>`;
+  S.energy-=c;S.refund=c;phase="prod";beginDev();save();SFX.good();
+  $("studio").innerHTML=`<div class="narrow">
+   <div class="glass dev"><div class="hd"><h2 id="dW"></h2><span>${esc(P.name)}</span></div>
+    <div class="tl" id="dT">${STAGES.map(n=>`<div><i><b></b></i>${n}</div>`).join("")}</div>
+    <div class="ctl"><button data-act="hold" id="dH" aria-label="Duraklat veya sürdür"></button>${[1,2,4].map(n=>`<button data-act="speed" data-id="${n}">${n}×</button>`).join("")}<button data-act="auto" id="dA"></button><button class="grow" data-act="skip">Sonraki karar »</button></div></div>
+   <div class="glass scene" id="scene" aria-hidden="true"></div>
+   <div class="glass meters" id="met"></div>
+   <h2 class="sec">Bu haftanın odağı</h2><div class="focus">${Object.entries(FOCUS).map(([k,f])=>`<button data-act="focus" data-id="${k}"><span>${f.i}</span>${f.n}</button>`).join("")}</div>
+   <h2 class="sec">Geliştirme günlüğü</h2><ul class="glass log" id="dL"></ul>
+   <div class="glass term mini" data-act="boost"><header><i></i><i></i><i></i><span>${P.model} ${MODELS[S.up.ai]} ~ dokun, hızlansın</span></header><div class="code" id="code" aria-hidden="true"></div></div></div>`;
   scrollTo(0,0);
-  line(`<span class="ok">$</span> ai üret --tür "${GENRES[P.g].n}" --tema "${THEMES[P.t].n}"`);
-  P.c.forEach(id=>line(`  <span class="c">+ prompt:</span> ${CARDS[id].i} ${CARDS[id].n}`));
   line(`<span class="s">"${esc(P.prompt)}"</span>`);
+  note(`${GENRES[P.g].n} ve ${THEMES[P.t].n} için ekip toplandı. İlk satır yazıldı.`,null,"big");
   const L=codeLines();let last=performance.now(),acc=0;
-  clearInterval(prodTimer);
+  clearInterval(prodTimer);devUI();
   prodTimer=setInterval(()=>{
-    const now=performance.now(),dt=Math.min(now-last,1000);last=now;if(P.paused)return;
-    P.prog+=dt/70;acc+=dt;if(acc>150){acc=0;line(pick(L)());SFX.type()}
-    if(P.bugAt!==null&&P.prog>=P.bugAt){P.prog=P.bugAt;P.bugAt=null;bugEvent()}
-    const v=Math.min(100,P.prog);if($("pBar")){$("pBar").style.width=v+"%";$("pPct").textContent="%"+Math.floor(v);
-      $("pStage").textContent=["Prompt okunuyor…","Dünya kuruluyor…","Oynanış yazılıyor…","Hatalar gizleniyor…","Paketleniyor…"][Math.min(4,v/20|0)]}
-    if(P.prog>=100){clearInterval(prodTimer);release()}
-  },50);
+    const now=performance.now(),dt=Math.min(now-last,1000);last=now;if(P.paused||P.hold||$("dlg").open)return;
+    acc+=dt*S.speed;if(acc>420){acc=0;line(pick(L)());SFX.type()}
+    advance(dt/380*S.speed);
+  },60);
 }
+/* İlerleme: haftaları işler, sırası gelen olayı tetikler */
+function advance(d){
+  const ev=P.ev[0],to=Math.min(100,P.prog+d,ev?ev.at:100);P.prog=to;
+  while(P.wk<week()){P.wk++;weekTick()}
+  if(ev&&P.prog>=ev.at){P.ev.shift();fire(ev)}
+  else if(P.prog>=100){clearInterval(prodTimer);return release()}
+  devUI()}
+function weekTick(){
+  apply(FOCUS[S.focus].fx);S.moral=Math.max(0,S.moral-1); // geliştirme yorar
+  if(S.moral<18&&!P.quit){P.quit=true;note("Ekip dağılmak üzere. Bora istifasını yazdı ama yazıcı bozuktu.",apply({q:-5,b:5}),"big")}
+  else if(Math.random()<.4)note(pick(AMB.filter(x=>!P.logs.some(l=>l.t===x))),null,"amb")}
+function fire(ev){
+  if(ev.k==="later"){note(ev.t,apply(ev.fx),"big");SFX.sel();return}
+  if(ev.k==="bug"){if(Math.random()*100<P.bugv)bugEvent();return}
+  const ok=DECS.filter(d=>d.s===ev.s&&!P.logs.some(l=>l.id===d.id)&&(!d.if||d.if(P)));
+  const fresh1=ok.filter(d=>!S.recent.includes(d.id)),pool=fresh1.length?fresh1:ok;
+  P.dec=pool.find(d=>d.if&&Math.random()<.7)||pick(pool);P.paused=true;
+  S.recent=[P.dec.id,...S.recent.filter(x=>x!==P.dec.id)].slice(0,16);
+  if(S.auto){const can=P.dec.o.map((o,i)=>i).filter(i=>afford(P.dec.o[i]));return choose(pick(can))}
+  SFX.rev(5);showDec()}
+const optCost=o=>o.fx&&o.fx.c<0?-o.fx.c*unit():0, afford=o=>S.money>=optCost(o);
+function showDec(){
+  const d=P.dec;openDlg(`<div class="dhead"><span>${STAGES[d.s]} kararı</span><span>Hafta ${week()}/${WEEKS}</span></div><h2>${d.i} ${d.t}</h2><p>${d.p.replace("{o}",esc(P.name))}</p>
+  <div class="gap">${d.o.map((o,i)=>{const c=optCost(o);return `<button class="opt" data-act="choose" data-id="${i}" ${afford(o)?"":"disabled"}><i>${i+1}</i><span>${o.t}${c?`<small>${afford(o)?usd(c):usd(c)+" gerekiyor"}</small>`:""}</span></button>`}).join("")}</div>
+  <button class="lnk" data-act="autoOn">Bundan sonrasını otomatiğe bırak</button>`,"",true)}
+function choose(i){
+  if(!P||!P.dec)return;const d=P.dec,o=d.o[i];if(!o||!afford(o))return SFX.no();
+  P.dec=null;let say=o.say,fx=o.fx;
+  if(o.r){let x=Math.random();for(const q of o.r){say=q[1];fx=q[2];if((x-=q[0])<0)break}}
+  S.trait[o.k]++;S.decs++;if(S.decs===8)setTimeout(()=>toast(`${TRAITS[trait()].i} Stüdyonun karakteri oturdu: ${TRAITS[trait()].n}`),500);
+  if(S.decs>=50)unlock("dec");if(o.rv)P.rvs.push(o.rv);
+  if(o.later&&Math.random()<o.later.p){const at=P.prog+o.later.w/WEEKS*100;if(at<98)P.ev.push({at,k:"later",t:o.later.t,fx:o.later.fx});else P.ev.push({at:98.5,k:"later",t:o.later.t,fx:o.later.fx});P.ev.sort((a,b)=>a.at-b.at)}
+  note(`<span class="mute">${d.i} ${d.t}: ${o.t}</span><br>${say}`,apply(fx),"big",d.id,{q:d.t,a:o.t,say});
+  if($("dlg").open)closeDlg();P.paused=false;SFX.sel();save();devUI()}
+/* Etkiyi uygular, gösterilecek satırları döndürür */
+function apply(fx){
+  const out=[],put=(v,n,inv)=>{const w=Math.round(v);if(w)out.push([n+" "+sign(w),(v>0)!==!!inv])};
+  if(fx.q){P.dq+=fx.q;put(fx.q,"Kalite")} if(fx.h){P.hype+=fx.h;put(fx.h,"Hype")}
+  if(fx.b){P.bugv=clamp(P.bugv+fx.b,2,95);put(fx.b,"Hata",true)}
+  if(fx.m){S.moral=clamp(S.moral+fx.m,0,100);put(fx.m,"Moral");if(S.moral>=95)unlock("happy")}
+  if(fx.r){P.dr+=fx.r;put(fx.r,"Gelir %")}
+  if(fx.c){const v=Math.max(-S.money,Math.round(fx.c*unit()));S.money+=v;if(v)out.push([(v>0?"+":"−")+usd(Math.abs(v)),v>0])}
+  if(fx.f){const v=Math.trunc(S.fans*fx.f/100)||Math.sign(fx.f);S.fans=Math.max(10,S.fans+v);out.push(["Takipçi "+sign(v),v>0])}
+  if(fx.d){P.prog=clamp(P.prog+fx.d*.5,0,P.ev[0]?Math.max(P.prog,P.ev[0].at):99);out.push([fx.d>0?"Takvim öne geldi":"Takvim uzadı",fx.d>0])}
+  return out}
+function note(t,eff,cls="",id,rec){
+  P.logs.unshift({w:week(),t,eff,cls,id,rec});const u=$("dL");if(!u)return;
+  const l=P.logs[0],e=document.createElement("li");e.className=cls;e.innerHTML=`<span>Hf. ${l.w}</span><div>${t}${eff&&eff.length?`<div class="eff">${eff.map(x=>`<b class="${x[1]?"pos":"neg"}">${x[0]}</b>`).join("")}</div>`:""}</div>`;u.prepend(e)}
+function devUI(){
+  if(phase!=="prod"||!$("dW"))return;
+  $("dW").textContent="Hafta "+week()+"/"+WEEKS;const st=stage();
+  [...$("dT").children].forEach((e,i)=>{e.className=i===st?"cur":"";e.querySelector("b").style.width=clamp((P.prog-STAGE_AT[i])/(STAGE_AT[i+1]-STAGE_AT[i])*100,0,100)+"%"});
+  $("dH").textContent=P.hold?"▶":"❚❚";$("dA").textContent=S.auto?"🤖 Oto açık":"🤖 Oto";$("dA").classList.toggle("on",S.auto);
+  for(const b of document.querySelectorAll("[data-act=speed]"))b.classList.toggle("on",+b.dataset.id===S.speed);
+  for(const b of document.querySelectorAll("[data-act=focus]")){b.classList.toggle("on",b.dataset.id===S.focus);b.setAttribute("aria-pressed",b.dataset.id===S.focus)}
+  const v=[["✨ Kalite",clamp(rawQuality(P)*10,0,100),1],["❤️ Moral",S.moral,1],["📣 Hype",clamp(35+P.hype*.6,0,100),1],["🐞 Hata",P.bugv,0]];
+  const key=v.map(x=>Math.round(x[1])).join();if(P.mk!==key){P.mk=key;
+    $("met").innerHTML=v.map(([n,x,g])=>{const c=g?(x<35?"--pink":x<60?"--amber":"--mint"):(x>50?"--pink":x>28?"--amber":"--mint");return `<div><small>${n}</small><b>${Math.round(x)}</b><div class="bar"><i style="width:${x}%;background:var(${c})"></i></div></div>`}).join("")}
+  const mood=S.moral>75?"😄":S.moral>50?"🙂":S.moral>30?"😮‍💨":"🥵",sk=mood+S.focus+st;if(P.sk!==sk){P.sk=sk;
+    const b=S.focus==="m"?["💤","🎮","🍕","☕"]:st===3?["🔥","🖼️","🎵","📦"]:[mood,mood,mood,"💭"];
+    $("scene").innerHTML=TEAM.map((t,i)=>`<div><span>${t[0]}</span><em>${b[i]}</em><small>${t[1]}</small></div>`).join("")}}
+function skip(){if(phase!=="prod"||P.paused)return;P.hold=false;SFX.click();let n=0;const me=P;while(phase==="prod"&&P===me&&!P.paused&&n++<400)advance(3)}
 function line(h){const b=$("code");if(!b)return;const d=document.createElement("div");d.innerHTML=h;b.append(d);while(b.children.length>26)b.firstChild.remove()}
-function boost(){if(phase!=="prod"||P.paused)return;P.prog=Math.min(P.bugAt===null?100:P.bugAt,P.prog+1.2);line(pick(codeLines())());SFX.type()}
+function boost(){if(phase!=="prod"||P.paused||P.hold)return;line(pick(codeLines())());SFX.type();advance(.7)}
 function bugEvent(){
   P.paused=true;P.bug=pick(BUGS);SFX.bad();line(`<span class="er">HATA: ai_halüsinasyonu.exe</span>`);
-  const can=S.money>=150;
+  const can=S.money>=150;if(S.auto)return resolveBug(can);
   openDlg(`<div class="em">${P.bug.i}</div><h2>AI halüsinasyonu!</h2><p>${P.bug.t}</p><div class="gap">
   <button class="btn ghost" data-act="fix" ${can?"":"disabled"}>🔧 ${can?"$150 harca, düzelt":"Düzeltmek $150, paran yetmiyor"}</button>
   <button class="btn hot" data-act="feature">🎲 Özellik olarak bırak</button></div>
@@ -579,17 +824,18 @@ function bugEvent(){
 }
 function resolveBug(fix){
   if(!P||!P.paused||!P.bug)return;
-  if(fix){if(S.money<150)return;S.money-=150;P.out=null;line(`<span class="ok">✓ hata düzeltildi (−$150)</span>`);SFX.coin()}
-  else{P.out=Math.random()<.5?"w":"l";line(`<span class="s">"bu bir hata değil, özellik"</span> <span class="c">// commit edildi</span>`);SFX.sel()}
+  if(fix){if(S.money<150)return;S.money-=150;P.out=null;P.bugv=Math.max(2,P.bugv-10);note(P.bug.i+" "+P.bug.t+" $150 harcayıp düzelttiniz.",[["Hata −10",true]],"big");line(`<span class="ok">✓ hata düzeltildi (−$150)</span>`);SFX.coin()}
+  else{P.out=Math.random()<.5?"w":"l";note(P.bug.i+" "+P.bug.t+" \"Bu bir özellik\" dediniz.",null,"big");line(`<span class="s">"bu bir hata değil, özellik"</span> <span class="c">// commit edildi</span>`);SFX.sel()}
   dlgLock=false;$("dlg").close();P.paused=false;save();
 }
 
 /* ================= YAYIN + İNCELEME ================= */
 function rawQuality(p){
-  let q=3.2+[-.9,.3,1.3][FIT[p.g][p.t]]+S.up.ai*.4-(S.lvl-1)*.018;
+  let q=2.3+[-.9,.3,1.3][FIT[p.g][p.t]]+S.up.ai*.4-(S.lvl-1)*.018;
   for(const id of p.c){const c=CARDS[id];q+=c.q*.08+(c.g.includes(p.g)?.35:c.x.includes(p.g)?-.5:0)}
   if(S.games.slice(0,2).some(g=>g.g===p.g&&g.t===p.t))q-=1;
   q+=(mdl().v.q+mdl().t.q+analyze(p).q)*.08;
+  if(p.dq!==undefined)q+=p.dq*.08+(S.moral-55)*.012-(p.bugv-25)*.016;
   if(p.out==="w")q+=1.5;if(p.out==="l")q-=2;
   return q;
 }
@@ -599,14 +845,14 @@ function release(){
   const q=rawQuality(P)+rnd(-.5,.5),fit=FIT[P.g][P.t],used=new Set();
   P.revs=shuffle(PRESS).slice(0,3).map(([n,b],i)=>{
     const s=clamp(Math.round((q+b+rnd(-.5,.5))*2)/2,1,10);let t;
-    if(i===0)t=CARDS[pick(P.c)].rv;else if(i===1&&COMBOQ[fit]&&Math.random()<.5)t=COMBOQ[fit];
+    if(i===1&&P.rvs&&P.rvs.length)t=pick(P.rvs);else if(i===0)t=CARDS[pick(P.c)].rv;else if(i===1&&COMBOQ[fit]&&Math.random()<.5)t=COMBOQ[fit];
     else if(i===2&&P.fx&&P.fx.fx.some(f=>f.rv)&&Math.random()<.5)t=pick(P.fx.fx.filter(f=>f.rv)).rv;
     else{const pool=QUOTES[s<4?0:s<6.5?1:s<8.5?2:3].filter(x=>!used.has(x));t=pick(pool)}
     used.add(t);return{n,s,t}});
   P.score=P.revs.reduce((a,r)=>a+r.s,0)/3;
   P.trend=S.trend.id===P.g||S.trend.id===P.t;
   let hy=P.hype+(P.out==="w"?50:P.out==="l"?-25:0);hy=Math.max(-50,hy);
-  const rev=P.c.reduce((a,c)=>a+(CARDS[c].r||0),0)+analyze(P).r;
+  const rev=P.c.reduce((a,c)=>a+(CARDS[c].r||0),0)+analyze(P).r+(P.dr||0);
   P.income=Math.round(170*Math.sqrt(S.fans)*Math.pow(P.score/10,2.2)*(1+hy/100)*(1+rev/100)*(P.trend?1.4:1)*(1+S.legacy.stars*.05)*rnd(.92,1.08));
   let df=P.score>=4.5?(P.score-4.5)*(8+Math.pow(S.fans,.72)*.45)*(1+hy/100):-(4.5-P.score)*S.fans*.03;
   if(P.out==="l")df-=S.fans*.08;
@@ -639,6 +885,7 @@ function verdict(){
   if(P.repeat)facts.push("🥱 Aynı formül tekrarlandı, puan düştü");
   $("verdict").innerHTML=`<div class="glass verdict"><p class="mute">Ortalama puan</p><div class="big ${col(s)}">${dec(s)}</div><h2 style="margin:8px 0">${title}</h2>
   ${facts.map(x=>`<p class="small">${x}</p>`).join("")}<p class="small">📣 Takipçi: <b class="${P.df<0?"neg":"pos"}">${P.df<0?"−":"+"}${num(Math.abs(P.df))}</b></p></div>
+  ${P.logs&&P.logs.some(l=>l.rec)?`<details class="glass"><summary>🧭 Verdiğin kararlar (${P.logs.filter(l=>l.rec).length})</summary><ul class="log" style="padding:0">${P.logs.filter(l=>l.rec).reverse().map(l=>`<li><span>Hf. ${l.w}</span><div>${l.rec.a}<br><span class="mute small">${l.rec.say}</span></div></li>`).join("")}</ul></details>`:""}
   <div class="gap"><button class="btn" data-act="sell">💸 Satışları Başlat</button></div>`;
   $("verdict").scrollIntoView({behavior:"smooth",block:"nearest"});
   if(s>=7.5){SFX.good();confetti(["🎉","⭐","💚",THEMES[P.t].i,GENRES[P.g].i])}else if(s<4.5)SFX.bad();else SFX.sel();
@@ -732,7 +979,7 @@ function showOver(){
   ${o.best?`<p class="small mute" style="margin-top:14px;text-align:center">En iyi oyunun: ${esc(o.best.n)} (${dec(o.best.s)})</p>`:""}
   <div class="gap"><button class="btn" data-act="found">🏢 Yeni şirket kur (${usd(1000+S.legacy.stars*500)})</button></div>`,x?"":"bug",true)}
 function newCompany(){
-  const o=S;S=fresh();for(const k of ["sound","seen","found","ach","legacy","model"])S[k]=o[k];
+  const o=S;S=fresh();for(const k of ["sound","seen","found","ach","legacy","model","speed","auto","focus"])S[k]=o[k];
   if(TIERS[S.model.t].l>1)S.model.t="mid";
   S.money+=S.legacy.stars*500;newTrend();deal();disp.m=null;hudKey="";closeDlg();save();home();setTab("studio")}
 
@@ -762,6 +1009,8 @@ function renderArchive(){
 function help(){
   openDlg(`<h2>Nasıl oynanır?</h2><ul><li><b>Üret:</b> Tür, tema ve 3 kart seç. Türle ✨ sinerjisi olan kartlar puanı artırır.</li>
   <li><b>Keşfet:</b> Bazı tür-tema ikilileri 🔥 efsane, bazıları 🧊 uyumsuz. Sonuçlar Arşiv'e işlenir.</li>
+  <li><b>Yönet:</b> Geliştirme 12 hafta sürer. Haftanın odağını seç, çıkan kararları ver. Bazı kararların sonucu haftalar sonra gelir.</li>
+  <li><b>Moral ve karakter:</b> Yorgun ekip kötü oyun yapar. 8 karardan sonra stüdyonun kalıcı bir karakteri oluşur.</li>
   <li><b>Bug riski:</b> %30'dan başlar. Kartlar ve AI modelin değiştirir.</li>
   <li><b>Model:</b> Claude, Gemini ve OpenAI farklı kredi harcar, farklı sonuç verir. Değerler oyun için uydurulmuştur.</li>
   <li><b>Prompt:</b> Metni istediğin gibi düzenle. \"Hata yapma\" ya da \"viral\" gibi talimatlar sonucu değiştirir, 3'ten fazlası AI'ı şaşırtır.</li>
@@ -788,6 +1037,9 @@ const ACT={
   loan(){if(S.loaned||S.money>=0)return;const g=loanSize();S.loaned=true;S.debt=Math.round(g*1.4);S.money+=g;SFX.coin();closeDlg();save();if(phase==="home")home()},
   bust(){endCompany("bust",0)}, exit(){if(offer){const v=offer.v;offer=null;endCompany("exit",v)}}, decline(){offer=null;closeDlg();SFX.click()}, found(){SFX.good();newCompany()},
   haggle(){if(!offer||offer.hard)return;if(Math.random()<.5){offer.v=Math.round(offer.v*1.4/100)*100;offer.hard=true;SFX.coin();showOffer()}else{toast(offer.who+" masadan kalktı.",true);offer=null;SFX.bad();closeDlg()}},
+  hold(){P.hold=!P.hold;SFX.click();devUI()}, speed(d){S.speed=+d.id;P.hold=false;SFX.click();devUI()}, skip, focus(d){S.focus=d.id;SFX.sel();devUI()},
+  auto(){S.auto=!S.auto;SFX.sel();devUI();toast(S.auto?"Kararları ekip verecek.":"Kararlar yine sende.")},
+  autoOn(){S.auto=true;const can=P.dec.o.map((o,i)=>i).filter(i=>afford(P.dec.o[i]));choose(pick(can))}, choose(d){choose(+d.id)},
   gen:produce, boost, fix(){resolveBug(true)}, feature(){resolveBug(false)}, sell, share, buy(d){buy(d.id)}};
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-tab]");if(t){SFX.click();return setTab(t.dataset.tab)}
